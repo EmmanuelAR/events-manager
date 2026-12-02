@@ -17,6 +17,22 @@ export type FaqItem = {
   answer: string;
 };
 
+export type NetworkingBingoSquare = {
+  /** Id estable dentro del banco. La cartilla guarda estos ids. */
+  id: string;
+  prompt: string;
+  /** Si está, la casilla pide este dato además del nombre. Ej. "¿Cuál?" */
+  detailLabel?: string;
+};
+
+export type NetworkingBingo = {
+  title: string;
+  rule: string;
+  /** Línea corta para la tarjeta en la página del evento. */
+  teaser?: string;
+  squares: NetworkingBingoSquare[];
+};
+
 export type Venue = {
   name: string;
   /** Sigla corta para el hero, por ejemplo CCCN. */
@@ -62,6 +78,8 @@ export type CommunityEvent = {
   creditsEnabled: boolean;
   /** Invitación a compartir el meetup y etiquetar a los Build Ambassadors */
   shareNote?: boolean;
+  /** Cartilla de networking. Si no viene, la sección no se muestra. */
+  networkingBingo?: NetworkingBingo;
 };
 
 export type CreditsLinks = {

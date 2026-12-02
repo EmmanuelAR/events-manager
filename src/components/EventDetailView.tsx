@@ -269,6 +269,25 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           <CreditsClaim slug={event.slug} enabled={event.creditsEnabled} />
         </div>
 
+        {event.networkingBingo &&
+        event.networkingBingo.squares.length > 0 &&
+        !presenting ? (
+          <div className={`${styles.spanFull} ${styles.stageHide}`}>
+            <section className={styles.block} id="bingo-de-networking" data-bingo-card="true">
+              <h2 className={styles.heading}>{event.networkingBingo.title}</h2>
+              <p className={styles.sectionLead}>
+                {event.networkingBingo.teaser ??
+                  "Jugá desde el celular durante el café y networking"}
+              </p>
+              <div className={styles.actions}>
+                <Button href={`/eventos/${event.slug}/bingo`}>
+                  Abrir Bingo de Networking
+                </Button>
+              </div>
+            </section>
+          </div>
+        ) : null}
+
         {showLinks ? (
           <section className={`${styles.block} ${styles.spanFull}`} id="links">
             <h2 className={styles.heading}>{t.usefulLinks}</h2>

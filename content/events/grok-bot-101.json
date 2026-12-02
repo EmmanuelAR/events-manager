@@ -71,5 +71,81 @@
     }
   ],
   "creditsEnabled": true,
-  "shareNote": true
+  "shareNote": true,
+  "networkingBingo": {
+    "title": "Bingo de Networking",
+    "teaser": "Jugá desde el celular durante el café y networking",
+    "rule": "Buscá a una persona que cumpla cada casilla y anotá su nombre. Cada nombre se usa una sola vez. Gana quien complete la cartilla primero.",
+    "squares": [
+      { "id": "1", "prompt": "Nació fuera de Costa Rica" },
+      { "id": "2", "prompt": "Habla más de 3 idiomas" },
+      { "id": "3", "prompt": "Cumple años en diciembre" },
+      { "id": "4", "prompt": "Es zurdo/a" },
+      { "id": "5", "prompt": "Tiene una mascota que no es perro ni gato" },
+      {
+        "id": "6",
+        "prompt": "Tiene un emprendimiento o negocio propio (¿cuál?)",
+        "detailLabel": "¿Cuál?"
+      },
+      { "id": "7", "prompt": "Ha corrido una media maratón (21k o más)" },
+      { "id": "8", "prompt": "Tiene un gemelo o mellizo" },
+      {
+        "id": "9",
+        "prompt": "Toca un instrumento que no sea guitarra ni piano (¿cuál?)",
+        "detailLabel": "¿Cuál?"
+      },
+      { "id": "10", "prompt": "Ha ganado una hackathon o competencia de tecnología" },
+      { "id": "11", "prompt": "Sabe resolver un cubo Rubik completo" },
+      {
+        "id": "12",
+        "prompt": "Practica un arte marcial o deporte poco común (¿cuál?)",
+        "detailLabel": "¿Cuál?"
+      },
+      { "id": "13", "prompt": "Ha saltado en paracaídas, bungee o parapente" },
+      { "id": "14", "prompt": "Es vegetariano/a o vegano/a" },
+      {
+        "id": "15",
+        "prompt": "Tiene una colección rara (¿de qué?)",
+        "detailLabel": "¿De qué?"
+      },
+      {
+        "id": "16",
+        "prompt": "Ha conocido en persona a alguien famoso (¿a quién?)",
+        "detailLabel": "¿A quién?"
+      },
+      {
+        "id": "17",
+        "prompt": "Ha vivido más de 6 meses fuera de Costa Rica (¿dónde?)",
+        "detailLabel": "¿Dónde?"
+      },
+      { "id": "18", "prompt": "Tiene más de 4 hermanos" },
+      {
+        "id": "19",
+        "prompt": "Sabe hablar o escribir algún idioma con otro alfabeto (japonés, ruso, árabe, coreano...)"
+      },
+      { "id": "20", "prompt": "Tiene licencia de buceo" },
+      { "id": "21", "prompt": "Ha publicado un libro, artículo científico o podcast" },
+      { "id": "22", "prompt": "Ha aparecido en televisión, radio o prensa nacional" },
+      { "id": "23", "prompt": "Ha subido al Chirripó o a un volcán fuera del país" },
+      { "id": "24", "prompt": "Sabe nadar en aguas abiertas o hacer apnea" },
+      { "id": "25", "prompt": "Tiene un pasaporte con más de 10 sellos" },
+      { "id": "26", "prompt": "Ha sido extra en una película, comercial o video musical" },
+      { "id": "27", "prompt": "Sabe bailar salsa, swing criollo o tango bien" },
+      {
+        "id": "28",
+        "prompt": "Tiene una cicatriz con una buena historia (¿qué pasó?)",
+        "detailLabel": "¿Qué pasó?"
+      },
+      {
+        "id": "29",
+        "prompt": "Ha ganado una rifa, sorteo o premio importante (¿qué ganó?)",
+        "detailLabel": "¿Qué ganó?"
+      },
+      {
+        "id": "30",
+        "prompt": "Le tiene fobia a algo poco común (¿a qué?)",
+        "detailLabel": "¿A qué?"
+      }
+    ]
+  }
 }
