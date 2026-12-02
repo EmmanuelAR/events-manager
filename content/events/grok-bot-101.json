@@ -71,57 +71,5 @@
     }
   ],
   "creditsEnabled": true,
-  "shareNote": true,
-  "en": {
-    "title": "Grok Bot Meetup San José",
-    "subtitle": "Free in-person workshop to use Grok Bot from scratch and build your resume and portfolio",
-    "coverAlt": "Cover for the Grok Bot Meetup San José, Saturday December 5",
-    "doorsOpen": "12:00 PM",
-    "summary": "Free in-person workshop to use Grok Bot from scratch and build your resume and portfolio. Limited seats on Luma.",
-    "whatToBring": [
-      "Laptop (or phone)",
-      "Free account at grok.com",
-      "Your resume or past studies (optional)"
-    ],
-    "acknowledgment": "Thanks to American Spaces and Centro Cultural Costarricense Norteamericano (CCCN).",
-    "agenda": [
-      {
-        "time": "12:00 PM",
-        "title": "Check-in"
-      },
-      {
-        "time": "1:00 PM",
-        "title": "Account and credits"
-      },
-      {
-        "title": "Demo"
-      },
-      {
-        "title": "Resume and portfolio"
-      },
-      {
-        "title": "Polish and export"
-      },
-      {
-        "title": "Wrap-up"
-      }
-    ],
-    "materials": [
-      { "label": "Create a Grok Bot account" }
-    ],
-    "faq": [
-      {
-        "question": "Do I need to know how to code?",
-        "answer": "No. You don't need AI experience either."
-      },
-      {
-        "question": "Is a seat automatic?",
-        "answer": "No. Luma approves it. If you can't come, cancel."
-      },
-      {
-        "question": "Is this a company event?",
-        "answer": "No. Build Ambassadors, part of the SpaceXSI Community. Independent and non-profit."
-      }
-    ]
-  }
+  "shareNote": true
 }

@@ -1,11 +1,7 @@
-"use client";
-
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "./Hero.module.css";
 
 export function Hero() {
-  const { t } = useLocale();
-
   return (
     <section className={`atmosphere ${styles.hero}`}>
       <div className={`site-shell ${styles.inner}`}>

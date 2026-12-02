@@ -48,10 +48,17 @@ Ejemplo: slug `grok-bot-101` → `CREDITS_GROK_BOT_101_CODE`.
 - `src/components/`: UI (Header, Footer, Hero, EventList, CreditsClaim, etc.)
 - `public/assets/`: logos, fuentes Universal Sans, covers, stickers
 
+## Idioma
+
+El sitio es solo español (Costa Rica, voseo). No hay selector de idioma.
+`/en/...` y `?lang=en` redirigen a la misma ruta en español.
+No agregues un bloque `en` en los JSON.
+
 ## Branding y copy
 
 - Decí **Grok Bot**, **Cursor**, **SpaceXSI Community**
 - Título de rol: **Build Ambassador in the SpaceXSI Community**
+- Mantené **Build Ambassadors in the SpaceXSI Community** y **part of the SpaceXSI Community**
 - No uses SpaceX, SpaceXAI, ni "oficial"
 - Footer: evento comunitario independiente, sin fines de lucro
 

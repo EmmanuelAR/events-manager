@@ -1,4 +1,3 @@
-import type { Locale } from "@/lib/i18n/dictionaries";
 import type { CommunityEvent } from "./types";
 
 /** Normalize ICU narrow/nbsp spaces so SSR and browser match. */
@@ -6,59 +5,48 @@ function normalizeIntlText(value: string): string {
   return value.replace(/[\u00a0\u202f\u2009\u2007]/g, " ");
 }
 
-export function formatEventDate(iso: string, locale: Locale = "es"): string {
-  const value = normalizeIntlText(
-    new Intl.DateTimeFormat(locale === "es" ? "es-CR" : "en-US", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "America/Costa_Rica",
-    }).format(new Date(iso)),
-  );
+const DATE_FORMAT = new Intl.DateTimeFormat("es-CR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "America/Costa_Rica",
+});
 
+const TIME_FORMAT = new Intl.DateTimeFormat("es-CR", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "America/Costa_Rica",
+});
+
+const LABEL_FORMAT = new Intl.DateTimeFormat("es-CR", {
+  day: "numeric",
+  month: "short",
+  weekday: "long",
+  timeZone: "America/Costa_Rica",
+});
+
+export function formatEventDate(iso: string): string {
+  const value = normalizeIntlText(DATE_FORMAT.format(new Date(iso)));
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export function formatEventTimeRange(
-  startsAt: string,
-  endsAt: string,
-  locale: Locale = "es",
-): string {
-  const timeFormatter = new Intl.DateTimeFormat(
-    locale === "es" ? "es-CR" : "en-US",
-    {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-      timeZone: "America/Costa_Rica",
-    },
-  );
-
-  const start = normalizeIntlText(timeFormatter.format(new Date(startsAt)));
-  const end = normalizeIntlText(timeFormatter.format(new Date(endsAt)));
-  return locale === "es" ? `${start} a ${end}` : `${start} to ${end}`;
+export function formatEventTimeRange(startsAt: string, endsAt: string): string {
+  const start = normalizeIntlText(TIME_FORMAT.format(new Date(startsAt)));
+  const end = normalizeIntlText(TIME_FORMAT.format(new Date(endsAt)));
+  return `${start} a ${end}`;
 }
 
-export function formatDateLabel(iso: string, locale: Locale = "es"): string {
-  const value = normalizeIntlText(
-    new Intl.DateTimeFormat(locale === "es" ? "es-CR" : "en-US", {
-      day: "numeric",
-      month: "short",
-      weekday: "long",
-      timeZone: "America/Costa_Rica",
-    }).format(new Date(iso)),
-  );
-
-  if (locale === "en") {
-    return value;
-  }
-
+export function formatDateLabel(iso: string): string {
+  const value = normalizeIntlText(LABEL_FORMAT.format(new Date(iso)));
   const parts = value.replace(/\./g, "").split(",").map((part) => part.trim());
+
   if (parts.length === 2) {
     const [weekday, rest] = parts;
     return `${rest} ${weekday}`;
   }
+
   return value;
 }
 
@@ -72,7 +60,7 @@ export function buildIcs(event: CommunityEvent): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Grok Bot & Cursor Costa Rica//Events//ES",
+    "PRODID:-//Grok Bot & Cursor Costa Rica//Eventos//ES",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

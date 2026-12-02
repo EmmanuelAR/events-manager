@@ -11,9 +11,4 @@ export type Ambassador = {
   bio: string;
   photo?: string;
   socials: AmbassadorSocial[];
-  en?: {
-    role?: string;
-    location?: string;
-    bio?: string;
-  };
 };
