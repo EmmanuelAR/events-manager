@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { legacySlugsFor } from "@/lib/events/slug-aliases";
 import type {
   NetworkingBingo as NetworkingBingoContent,
   NetworkingBingoSquare,
@@ -142,6 +143,19 @@ function rememberBoard(
   return cells;
 }
 
+function readLegacyBoardRaw(slug: string, squares: NetworkingBingoSquare[]): string {
+  for (const legacy of legacySlugsFor(slug)) {
+    let raw = "";
+    try {
+      raw = window.localStorage.getItem(storageKey(legacy)) ?? "";
+    } catch {
+      return "";
+    }
+    if (parseStored(raw, squares)) return raw;
+  }
+  return "";
+}
+
 function readBoard(slug: string, squares: NetworkingBingoSquare[]): CellEntry[] {
   const bank = uniqueBank(squares);
   const id = cacheId(slug, bank);
@@ -153,11 +167,15 @@ function readBoard(slug: string, squares: NetworkingBingoSquare[]): CellEntry[] 
     return memory.get(id) ?? rememberBoard(slug, bank, dealBoard(bank), false);
   }
 
+  const migrated = raw ? "" : readLegacyBoardRaw(slug, bank);
+  if (migrated) raw = migrated;
+
   const cached = memory.get(id);
   if (cached && memoryRaw.get(id) === raw && isUsableBoard(cached, bank)) return cached;
 
   const parsed = parseStored(raw, bank);
   if (parsed) {
+    if (migrated) return rememberBoard(slug, bank, parsed, false);
     memory.set(id, parsed);
     memoryRaw.set(id, raw);
     return parsed;
