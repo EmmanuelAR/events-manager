@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import { Button } from "@/components/Button";
 import { CreditsClaim } from "@/components/CreditsClaim";
@@ -43,6 +43,27 @@ function setPresentationQuery(active: boolean) {
   }
   window.history.replaceState(null, "", url);
   window.dispatchEvent(new Event(PRESENTATION_EVENT));
+}
+
+function bringNodes(text: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  const pattern = /https?:\/\/[^\s)]+/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > last) nodes.push(text.slice(last, match.index));
+    const url = match[0];
+    nodes.push(
+      <a key={`${url}-${match.index}`} href={url} target="_blank" rel="noreferrer">
+        {url.replace(/^https?:\/\//, "")}
+      </a>,
+    );
+    last = match.index + url.length;
+  }
+
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes;
 }
 
 function grokAccountUrl(materials: MaterialItem[]): string | undefined {
@@ -235,7 +256,7 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
               <h2 className={styles.heading}>{t.whatToBring}</h2>
               <ul className={styles.bringList}>
                 {event.whatToBring?.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{bringNodes(item)}</li>
                 ))}
               </ul>
             </section>

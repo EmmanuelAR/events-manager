@@ -13,8 +13,8 @@ npm run dev
 
 Abrí [http://localhost:3000](http://localhost:3000).
 
-En `.env.local` poné el código del día y los 2 links de créditos del evento.
-Esos valores **no** van en el JSON público.
+En `.env.local` poné la lista Going de Luma, el código del evento y los 2 links de créditos.
+Esos valores **no** van en el JSON público. El correo solo no alcanza: hacen falta los dos.
 
 ## Variables de entorno
 
@@ -26,11 +26,18 @@ Esos valores **no** van en el JSON público.
 - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`: rate limiting persistente (opcional; sin ellos se usa memoria)
 - Alternativamente, `KV_REST_API_URL` / `KV_REST_API_TOKEN` si usás Vercel KV
 
-Si no hay lista Going configurada, `POST /api/verify-attendee` no entrega links.
+Si falta la lista Going, el código o alguno de los links, no se entrega ningún link.
 
-## Confirmar asistentes de Luma
+## Reclamar créditos
 
-La sección Reclamar créditos pide el correo con el que la persona se registró en Luma. El servidor lo compara con la lista Going y, si coincide, devuelve los links. Esos links no van en el HTML ni en el bundle.
+Son 4 pasos. Los links no van en el HTML ni en el bundle, y ningún endpoint los devuelve con un solo factor.
+
+1. **Correo de Luma.** `POST /api/verify-attendee` compara el correo (`trim` + minúsculas) con la lista Going. Si está, responde `{ ok: true }` y **no** incluye links.
+2. **Código de acceso.** `POST /api/credits/unlock` vuelve a comprobar que el correo siga en Going **y** que el código coincida con `CREDITS_<SLUG>_CODE` (si no existe, usa `CREDITS_GROK_BOT_101_CODE`, con `timingSafeEqual`). Solo si los dos pasan responde `{ ok: true, links: { existing, new } }`.
+3. **Tipo de cuenta.** Tres caminos, con las mismas dos variables: cuenta nueva o de después del 12 de oct usa `LINK_NEW` (grok.com); cuenta gratis anterior sin unificar pasa primero por `https://cursor.com/unify` y después usa `LINK_NEW`; cuenta paga anterior, o ya unificada paga, usa `LINK_EXISTING` (cursor.com).
+4. **Link y QR.** Muestra el link que corresponde, el QR y un recordatorio corto. Si la persona vuelve al código o al correo, la pantalla suelta los links.
+
+`Cache-Control: no-store` y el rate limit por IP se mantienen. Sin la lista, sin el código o sin los dos links, la respuesta es fail-closed.
 
 Para armar la variable desde el CSV exportado de Luma:
 
@@ -55,7 +62,7 @@ CREDITS_<SLUG_EN_MAYUSCULAS>_LINK_NEW=...
 
 Ejemplo: slug `grok-bot-meetup-san-jose` → `CREDITS_GROK_BOT_MEETUP_SAN_JOSE_CODE`.
 
-El meetup de San José antes usaba el slug `grok-bot-101`. Si las variables nuevas no están definidas, el servidor lee `CREDITS_GROK_BOT_101_CODE`, `CREDITS_GROK_BOT_101_LINK_EXISTING` y `CREDITS_GROK_BOT_101_LINK_NEW`. Esas son las que están en Vercel. No hace falta renombrarlas ni copiar los valores al repositorio. Las rutas `/eventos/grok-bot-101` y `/eventos/grok-bot-101/bingo` (también con prefijo `/en`) redirigen con 308 a `/eventos/grok-bot-meetup-san-jose` y `/bingo`.
+El meetup de San José antes usaba el slug `grok-bot-101`. Si las variables nuevas no están definidas, el servidor lee `CREDITS_GROK_BOT_101_CODE`, `CREDITS_GROK_BOT_101_LINK_EXISTING` y `CREDITS_GROK_BOT_101_LINK_NEW`. Esas son las que están en Vercel. No hace falta renombrarlas ni copiar los valores al repositorio. La lista Going también acepta ese slug viejo en el JSON por evento. Las rutas `/eventos/grok-bot-101` y `/eventos/grok-bot-101/bingo` (también con prefijo `/en`) redirigen con 308 a `/eventos/grok-bot-meetup-san-jose` y `/bingo`.
 
 5. Covers recomendados: `/public/assets/imagenes/luma-covers/`.
 

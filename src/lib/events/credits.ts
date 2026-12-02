@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { checkGoingEmail, isValidEmail } from "./luma-going.ts";
+import type { GoingSources } from "./luma-going.ts";
 import { canonicalEventSlug, legacySlugsFor } from "./slug-aliases.ts";
 import type { CreditsLinks } from "./types";
 
@@ -190,19 +192,99 @@ function getCreditsConfig(slug: string): CreditsConfig | null {
   return { code: code.value, links };
 }
 
-type UnlockResult =
-  | { links: CreditsLinks; error?: undefined }
-  | { links?: undefined; error: "config_missing" | "invalid_code" };
+const MISSING_FACTORS = "Falta el correo, el código o el evento.";
+const INVALID_EMAIL = "Ingresá un correo válido.";
+const NO_CREDITS = "Este evento no tiene créditos activos.";
+const UNAVAILABLE = "Los créditos no están disponibles ahora.";
+const REJECTED = "El correo o el código no coinciden.";
 
-export function unlockCredits(slug: string, code: string): UnlockResult {
+export type UnlockCreditsInput = {
+  slug: unknown;
+  code: unknown;
+  email: unknown;
+  sources: GoingSources;
+  eventExists: boolean;
+  creditsEnabled: boolean;
+};
+
+export type UnlockCreditsResult =
+  | { ok: true; links: CreditsLinks }
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      reason:
+        | "missing_fields"
+        | "invalid_email"
+        | "no_credits"
+        | "config_missing"
+        | "rejected";
+    };
+
+/**
+ * Paso 2: el correo tiene que seguir en Going y el código tiene que
+ * coincidir. Los links salen solo si los dos pasan. Si falta la lista,
+ * el código o alguno de los links, no devuelve nada.
+ */
+export function unlockCredits(input: UnlockCreditsInput): UnlockCreditsResult {
+  if (
+    typeof input.slug !== "string" ||
+    typeof input.code !== "string" ||
+    typeof input.email !== "string"
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      error: MISSING_FACTORS,
+      reason: "missing_fields",
+    };
+  }
+
+  const slug = canonicalEventSlug(input.slug.trim());
+  const code = input.code;
+  const email = input.email;
+
+  if (!slug || !code.trim() || !email.trim()) {
+    return {
+      ok: false,
+      status: 400,
+      error: MISSING_FACTORS,
+      reason: "missing_fields",
+    };
+  }
+
+  if (!isValidEmail(email)) {
+    return {
+      ok: false,
+      status: 400,
+      error: INVALID_EMAIL,
+      reason: "invalid_email",
+    };
+  }
+
+  if (!input.eventExists || !input.creditsEnabled) {
+    return { ok: false, status: 404, error: NO_CREDITS, reason: "no_credits" };
+  }
+
   const config = getCreditsConfig(slug);
-  if (!config) {
-    return { error: "config_missing" };
+  const going = checkGoingEmail(slug, email, input.sources);
+
+  if (!config || !going.configured) {
+    return {
+      ok: false,
+      status: 503,
+      error: UNAVAILABLE,
+      reason: "config_missing",
+    };
   }
 
-  if (!safeEqual(code, config.code)) {
-    return { error: "invalid_code" };
+  const codeOk = safeEqual(code, config.code);
+  if (!going.match || !codeOk) {
+    return { ok: false, status: 401, error: REJECTED, reason: "rejected" };
   }
 
-  return { links: config.links };
+  return {
+    ok: true,
+    links: { existing: config.links.existing, new: config.links.new },
+  };
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkRateLimitAsync, getCreditsLinks, recordAttempt } from "@/lib/events/credits";
+import { checkRateLimitAsync, recordAttempt } from "@/lib/events/credits";
 import { getEventBySlug } from "@/lib/events/load";
 import { canonicalEventSlug } from "@/lib/events/slug-aliases";
 import {
@@ -91,10 +91,6 @@ export async function POST(request: Request) {
   }
 
   const event = await getEventBySlug(slug);
-  const links = event?.creditsEnabled ? getCreditsLinks(slug) : null;
-  if (event?.creditsEnabled && !links) {
-    console.error(`[luma] Faltan los links de créditos para el evento: ${slug}`);
-  }
 
   const result = verifyAttendee({
     email: rawEmail,
@@ -106,7 +102,6 @@ export async function POST(request: Request) {
       hashesEnv: process.env.LUMA_GOING_EMAIL_HASHES,
       hashesFile: readOptionalTextFile(lumaHashesFilePath()),
     },
-    links,
   });
 
   if (!result.ok) {
@@ -116,5 +111,5 @@ export async function POST(request: Request) {
     return jsonResponse({ ok: false, error: result.error }, result.status);
   }
 
-  return jsonResponse({ ok: true, links: result.links }, 200);
+  return jsonResponse({ ok: true }, 200);
 }

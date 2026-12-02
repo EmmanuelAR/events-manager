@@ -6,8 +6,8 @@ import { t } from "@/lib/i18n/dictionary";
 import { Button } from "./Button";
 import styles from "./CreditsClaim.module.css";
 
-type Step = 1 | 2 | 3;
-type Audience = "new" | "existing";
+type Step = 1 | 2 | 3 | 4;
+type AccountPath = "new" | "free" | "paid";
 
 type Props = {
   slug: string;
@@ -17,6 +17,7 @@ type Props = {
 type Links = { existing: string; new: string };
 
 const UNIFY_URL = "https://cursor.com/unify";
+const GROK_BOT_URL = "https://x.ai/bot";
 const WIDE_QUERY = "(min-width: 720px)";
 
 function useMinWidth(query: string) {
@@ -33,13 +34,63 @@ function useMinWidth(query: string) {
   return matches;
 }
 
+function AttemptError({
+  error,
+  retryAfter,
+}: {
+  error: string;
+  retryAfter: number | null;
+}) {
+  if (!error) return null;
+
+  return (
+    <p className={styles.error} role="alert">
+      {error}
+      {retryAfter !== null && retryAfter > 0 ? (
+        <span className={styles.retryTimer}>
+          {" "}
+          ({Math.ceil(retryAfter / 60)} min)
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+function Troubleshooting() {
+  return (
+    <aside className={styles.troubleshoot} aria-label={t.troubleshootTitle}>
+      <p className={styles.troubleshootTitle}>{t.troubleshootTitle}</p>
+      <ul className={styles.troubleshootList}>
+        <li>{t.troubleshootPersonal}</li>
+        <li>{t.troubleshootBrowser}</li>
+        <li>
+          {t.troubleshootDownload}{" "}
+          <a
+            className={styles.inlineLink}
+            href={GROK_BOT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            x.ai/bot
+          </a>
+          .
+        </li>
+        <li>{t.troubleshootUpgrade}</li>
+        <li>{t.troubleshootZero}</li>
+        <li>{t.troubleshootCard}</li>
+      </ul>
+    </aside>
+  );
+}
+
 export function CreditsClaim({ slug, enabled }: Props) {
   const [step, setStep] = useState<Step>(1);
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [links, setLinks] = useState<Links | null>(null);
-  const [audience, setAudience] = useState<Audience | null>(null);
+  const [audience, setAudience] = useState<AccountPath | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -49,12 +100,14 @@ export function CreditsClaim({ slug, enabled }: Props) {
   const liveRegionRef = useRef<HTMLDivElement>(null);
   const isWide = useMinWidth(WIDE_QUERY);
   const qrVisible = showQr || isWide;
+  const blocked = retryAfter !== null && retryAfter > 0;
 
-  const activeLink = links
-    ? audience === "new"
-      ? links.new
-      : links.existing
-    : "";
+  const activeLink =
+    links && audience
+      ? audience === "paid"
+        ? links.existing
+        : links.new
+      : "";
 
   useEffect(() => {
     if (!activeLink || !qrVisible) {
@@ -97,6 +150,14 @@ export function CreditsClaim({ slug, enabled }: Props) {
     };
   }, []);
 
+  const clearRedeem = useCallback(() => {
+    setLinks(null);
+    setAudience(null);
+    setShowQr(false);
+    setQrDataUrl("");
+    setCopied(false);
+  }, []);
+
   const handleCopy = useCallback(async () => {
     if (!activeLink) return;
 
@@ -108,7 +169,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
       }
       copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback for older browsers
+      // El navegador no dejó copiar. El link sigue visible para copiarlo a mano.
     }
   }, [activeLink]);
 
@@ -116,12 +177,20 @@ export function CreditsClaim({ slug, enabled }: Props) {
     return null;
   }
 
+  function applyRateLimit(response: Response) {
+    const retryHeader = response.headers.get("Retry-After");
+    const seconds = retryHeader ? parseInt(retryHeader, 10) : 600;
+    setRetryAfter(Number.isFinite(seconds) ? seconds : 600);
+    setError(t.tooManyAttempts);
+  }
+
   async function onVerify(event: React.FormEvent) {
     event.preventDefault();
-    if (retryAfter !== null && retryAfter > 0) return;
+    if (blocked) return;
 
     setError("");
     setLoading(true);
+    clearRedeem();
 
     try {
       const response = await fetch("/api/verify-attendee", {
@@ -133,14 +202,10 @@ export function CreditsClaim({ slug, enabled }: Props) {
       const data = (await response.json()) as {
         ok?: boolean;
         error?: string;
-        links?: Links;
       };
 
       if (response.status === 429) {
-        const retryHeader = response.headers.get("Retry-After");
-        const seconds = retryHeader ? parseInt(retryHeader, 10) : 600;
-        setRetryAfter(seconds);
-        setError(t.tooManyAttempts);
+        applyRateLimit(response);
         return;
       }
 
@@ -149,49 +214,95 @@ export function CreditsClaim({ slug, enabled }: Props) {
         return;
       }
 
-      if (!response.ok || !data.ok || !data.links) {
-        setLinks(null);
+      if (!response.ok || data.ok !== true) {
         setError(data.error ?? t.validateError);
         return;
       }
 
-      setLinks(data.links);
       setStep(2);
     } catch {
-      setLinks(null);
       setError(t.validateError);
     } finally {
       setLoading(false);
     }
   }
 
-  function chooseAudience(next: Audience) {
-    setAudience(next);
-    setShowQr(false);
-    setQrDataUrl("");
-    setStep(3);
-  }
+  async function onUnlock(event: React.FormEvent) {
+    event.preventDefault();
+    if (blocked) return;
 
-  function goBack() {
-    if (step === 3) {
-      setAudience(null);
-      setShowQr(false);
-      setQrDataUrl("");
-      setStep(2);
-    } else if (step === 2) {
-      setLinks(null);
-      setStep(1);
+    setError("");
+    setLoading(true);
+    clearRedeem();
+
+    try {
+      const response = await fetch("/api/credits/unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, email, code }),
+      });
+
+      const data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        links?: Partial<Links>;
+      };
+
+      if (response.status === 429) {
+        applyRateLimit(response);
+        return;
+      }
+
+      if (response.status === 503) {
+        setError(t.creditsUnavailable);
+        return;
+      }
+
+      if (
+        !response.ok ||
+        data.ok !== true ||
+        !data.links?.existing ||
+        !data.links.new
+      ) {
+        setError(data.error ?? t.factorsRejected);
+        return;
+      }
+
+      setLinks({ existing: data.links.existing, new: data.links.new });
+      setStep(3);
+    } catch {
+      setError(t.validateError);
+    } finally {
+      setLoading(false);
     }
   }
 
-  function jumpToNewUser() {
-    setAudience("new");
+  function chooseAccount(next: AccountPath) {
+    if (!links) return;
+    setAudience(next);
     setShowQr(false);
     setQrDataUrl("");
-    setStep(3);
+    setError("");
+    setStep(4);
   }
 
-  const totalSteps = 3;
+  function goBack() {
+    setError("");
+    if (step === 4) {
+      setAudience(null);
+      setShowQr(false);
+      setQrDataUrl("");
+      setCopied(false);
+      setStep(3);
+      return;
+    }
+
+    clearRedeem();
+    if (step === 3) setStep(2);
+    else if (step === 2) setStep(1);
+  }
+
+  const totalSteps = 4;
 
   return (
     <section className={styles.section} id="creditos" aria-labelledby="credits-heading">
@@ -202,8 +313,13 @@ export function CreditsClaim({ slug, enabled }: Props) {
         <p className={styles.lead}>{t.claimCreditsLead}</p>
       </header>
 
-      {/* Progress bar */}
-      <div className={styles.progress} role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={totalSteps}>
+      <div
+        className={styles.progress}
+        role="progressbar"
+        aria-valuenow={step}
+        aria-valuemin={1}
+        aria-valuemax={totalSteps}
+      >
         <div className={styles.progressTrack}>
           <div
             className={styles.progressFill}
@@ -235,55 +351,81 @@ export function CreditsClaim({ slug, enabled }: Props) {
             placeholder={t.lumaEmailPlaceholder}
             required
             aria-invalid={error ? true : undefined}
-            disabled={loading || (retryAfter !== null && retryAfter > 0)}
+            disabled={loading || blocked}
           />
-          {error ? (
-            <p className={styles.error} role="alert">
-              {error}
-              {retryAfter !== null && retryAfter > 0 ? (
-                <span className={styles.retryTimer}>
-                  {" "}({Math.ceil(retryAfter / 60)} min)
-                </span>
-              ) : null}
-            </p>
-          ) : null}
-          <Button
-            type="submit"
-            disabled={loading || !email.trim() || (retryAfter !== null && retryAfter > 0)}
-          >
+          <AttemptError error={error} retryAfter={retryAfter} />
+          <Button type="submit" disabled={loading || !email.trim() || blocked}>
             {loading ? t.verifying : t.verify}
           </Button>
         </form>
       )}
 
-      {/* Step 2: Choose account type */}
       {step === 2 && (
-        <div className={styles.stepContent}>
+        <form className={styles.stepContent} onSubmit={onUnlock} aria-busy={loading}>
           <p className={styles.hint}>{t.emailConfirmed}</p>
+          <label className={styles.label} htmlFor="credits-code">
+            {t.eventCode}
+          </label>
+          <p className={styles.hint}>{t.eventCodeHint}</p>
+          <input
+            id="credits-code"
+            name="code"
+            className={styles.input}
+            type="password"
+            autoComplete="off"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            placeholder={t.codePlaceholder}
+            required
+            aria-invalid={error ? true : undefined}
+            disabled={loading || blocked}
+          />
+          <AttemptError error={error} retryAfter={retryAfter} />
+          <Button type="submit" disabled={loading || !code.trim() || blocked}>
+            {loading ? t.validating : t.continueCode}
+          </Button>
+          <Button type="button" variant="ghost" onClick={goBack}>
+            {t.backToEmail}
+          </Button>
+        </form>
+      )}
+
+      {step === 3 && links && (
+        <div className={styles.stepContent}>
           <p className={styles.choiceTitle}>{t.chooseAccountType}</p>
           <div className={styles.cardGrid}>
             <button
               type="button"
               className={styles.choiceCard}
-              onClick={() => chooseAudience("new")}
+              onClick={() => chooseAccount("new")}
             >
-              <span className={styles.cardTitle}>{t.imNewUser}</span>
-              <span className={styles.cardDesc}>{t.imNewUserDesc}</span>
+              <span className={styles.cardTitle}>{t.accountNewTitle}</span>
+              <span className={styles.cardDesc}>{t.accountNewDesc}</span>
             </button>
             <button
               type="button"
               className={styles.choiceCard}
-              onClick={() => chooseAudience("existing")}
+              onClick={() => chooseAccount("free")}
             >
-              <span className={styles.cardTitle}>{t.imExistingUser}</span>
-              <span className={styles.cardDesc}>{t.imExistingUserDesc}</span>
+              <span className={styles.cardTitle}>{t.accountFreeTitle}</span>
+              <span className={styles.cardDesc}>{t.accountFreeDesc}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.choiceCard}
+              onClick={() => chooseAccount("paid")}
+            >
+              <span className={styles.cardTitle}>{t.accountPaidTitle}</span>
+              <span className={styles.cardDesc}>{t.accountPaidDesc}</span>
             </button>
           </div>
+          <Button type="button" variant="ghost" onClick={goBack}>
+            {t.backToCode}
+          </Button>
         </div>
       )}
 
-      {/* Step 3: Instructions + QR */}
-      {step === 3 && audience && links && (
+      {step === 4 && audience && links && (
         <div className={styles.stepContent}>
           {audience === "new" ? (
             <div className={styles.instructions}>
@@ -296,8 +438,30 @@ export function CreditsClaim({ slug, enabled }: Props) {
                 <li>{t.newUserStep3}</li>
               </ol>
               <p className={styles.note}>{t.newUserNote}</p>
+              <p className={styles.requirement}>{t.linkForGrok}</p>
             </div>
-          ) : (
+          ) : null}
+
+          {audience === "free" ? (
+            <div className={styles.instructions}>
+              <h3 className={styles.instructionsTitle}>{t.unifyFirstTitle}</h3>
+              <p className={styles.requirement}>{t.unifyFirstBody}</p>
+              <div className={styles.legacyActions}>
+                <Button
+                  href={UNIFY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                >
+                  {t.unifyLink}
+                </Button>
+              </div>
+              <p className={styles.requirement}>{t.unifyThen}</p>
+              <p className={styles.requirement}>{t.linkForGrok}</p>
+            </div>
+          ) : null}
+
+          {audience === "paid" ? (
             <div className={styles.instructions}>
               <h3 className={styles.instructionsTitle}>{t.existingUserTitle}</h3>
               <p className={styles.value}>{t.existingUserValue}</p>
@@ -307,29 +471,10 @@ export function CreditsClaim({ slug, enabled }: Props) {
                 <li>{t.existingUserStep2}</li>
                 <li>{t.existingUserStep3}</li>
               </ol>
-
-              {/* Legacy notice */}
-              <div className={styles.legacyNotice}>
-                <p className={styles.legacyTitle}>{t.legacyNotice}</p>
-                <p className={styles.legacyText}>{t.legacyInstructions}</p>
-                <div className={styles.legacyActions}>
-                  <Button
-                    href={UNIFY_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="secondary"
-                  >
-                    {t.legacyUnifyLink}
-                  </Button>
-                  <Button type="button" variant="ghost" onClick={jumpToNewUser}>
-                    {t.legacyUseNewLink}
-                  </Button>
-                </div>
-              </div>
+              <p className={styles.requirement}>{t.linkForCursor}</p>
             </div>
-          )}
+          ) : null}
 
-          {/* Link actions */}
           <div className={styles.linkActions}>
             <Button
               href={activeLink}
@@ -344,7 +489,6 @@ export function CreditsClaim({ slug, enabled }: Props) {
             </Button>
           </div>
 
-          {/* Accessible live region for copy feedback */}
           <div
             ref={liveRegionRef}
             aria-live="polite"
@@ -354,7 +498,6 @@ export function CreditsClaim({ slug, enabled }: Props) {
             {copied ? t.linkCopied : ""}
           </div>
 
-          {/* QR toggle for mobile */}
           <div className={styles.qrSection}>
             <button
               type="button"
@@ -383,14 +526,15 @@ export function CreditsClaim({ slug, enabled }: Props) {
             )}
           </div>
 
+          <Troubleshooting />
+
           <Button type="button" variant="ghost" onClick={goBack}>
             {t.backToChoice}
           </Button>
         </div>
       )}
 
-      {/* Footer notices */}
-      {step === 3 && (
+      {step === 4 && (
         <footer className={styles.footer}>
           <p>{t.creditsFooterLimited}</p>
           <p>{t.creditsFooterTerms}</p>

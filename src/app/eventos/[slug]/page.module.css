@@ -345,6 +345,18 @@
   gap: 0.35rem;
 }
 
+.bringList a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.bringList a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .whatsappGroups {
   display: grid;
   gap: 1rem;

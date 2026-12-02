@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import type { CreditsLinks } from "./types";
+import { canonicalEventSlug, legacySlugsFor } from "./slug-aliases.ts";
 
 /**
  * Lista Going de Luma. Solo servidor: usa node:fs y no debe importarse
@@ -32,12 +32,16 @@ export type VerifyAttendeeInput = {
   eventExists: boolean;
   creditsEnabled: boolean;
   sources: GoingSources;
-  links: CreditsLinks | null;
 };
 
 export type VerifyAttendeeResult =
-  | { ok: true; links: CreditsLinks }
+  | { ok: true }
   | { ok: false; status: number; error: string };
+
+export type GoingCheck = {
+  configured: boolean;
+  match: boolean;
+};
 
 type ParsedList =
   | { state: "missing" }
@@ -180,6 +184,36 @@ function hashesMatch(candidate: string, hashes: string[]): boolean {
   return found;
 }
 
+/**
+ * Confirma si el correo está en la lista Going del evento.
+ * También mira el slug anterior (grok-bot-101 → grok-bot-meetup-san-jose).
+ * No devuelve links ni correos.
+ */
+export function checkGoingEmail(
+  slug: string,
+  email: string,
+  sources: GoingSources,
+): GoingCheck {
+  const canonical = canonicalEventSlug(slug.trim());
+  const slugs = [...new Set([canonical, ...legacySlugsFor(canonical)])];
+  const hashes = new Set<string>();
+  let configured = false;
+
+  for (const candidate of slugs) {
+    const list = hashesForSlug(candidate, sources);
+    if (!list.configured) continue;
+    configured = true;
+    for (const hash of list.hashes) hashes.add(hash);
+  }
+
+  if (!configured) return { configured: false, match: false };
+
+  return {
+    configured: true,
+    match: hashesMatch(hashEmail(email), [...hashes]),
+  };
+}
+
 export function verifyAttendee(input: VerifyAttendeeInput): VerifyAttendeeResult {
   if (typeof input.email !== "string" || typeof input.slug !== "string") {
     return { ok: false, status: 400, error: MISSING_FIELDS };
@@ -198,24 +232,14 @@ export function verifyAttendee(input: VerifyAttendeeInput): VerifyAttendeeResult
     return { ok: false, status: 404, error: NO_CREDITS };
   }
 
-  const list = hashesForSlug(slug, input.sources);
-  if (!list.configured) {
+  const going = checkGoingEmail(slug, input.email, input.sources);
+  if (!going.configured) {
     return { ok: false, status: 503, error: UNAVAILABLE };
   }
 
-  if (!hashesMatch(hashEmail(input.email), list.hashes)) {
+  if (!going.match) {
     return { ok: false, status: 200, error: NOT_ON_LIST_MESSAGE };
   }
 
-  if (!input.links?.existing || !input.links.new) {
-    return { ok: false, status: 503, error: UNAVAILABLE };
-  }
-
-  return {
-    ok: true,
-    links: {
-      existing: input.links.existing,
-      new: input.links.new,
-    },
-  };
+  return { ok: true };
 }
