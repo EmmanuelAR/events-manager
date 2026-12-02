@@ -126,7 +126,26 @@
       { "id": "20", "prompt": "Tiene licencia de buceo" },
       { "id": "21", "prompt": "Ha publicado un libro, artículo científico o podcast" },
       { "id": "22", "prompt": "Ha aparecido en televisión, radio o prensa nacional" },
-      { "id": "23", "prompt": "Ha subido al Chirripó o a un volcán fuera del país" }
+      { "id": "23", "prompt": "Ha subido al Chirripó o a un volcán fuera del país" },
+      { "id": "24", "prompt": "Sabe nadar en aguas abiertas o hacer apnea" },
+      { "id": "25", "prompt": "Tiene un pasaporte con más de 10 sellos" },
+      { "id": "26", "prompt": "Ha sido extra en una película, comercial o video musical" },
+      { "id": "27", "prompt": "Sabe bailar salsa, swing criollo o tango bien" },
+      {
+        "id": "28",
+        "prompt": "Tiene una cicatriz con una buena historia (¿qué pasó?)",
+        "detailLabel": "¿Qué pasó?"
+      },
+      {
+        "id": "29",
+        "prompt": "Ha ganado una rifa, sorteo o premio importante (¿qué ganó?)",
+        "detailLabel": "¿Qué ganó?"
+      },
+      {
+        "id": "30",
+        "prompt": "Le tiene fobia a algo poco común (¿a qué?)",
+        "detailLabel": "¿A qué?"
+      }
     ]
   }
 }
