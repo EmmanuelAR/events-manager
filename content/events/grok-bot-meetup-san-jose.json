@@ -9,10 +9,10 @@
   "doorsOpen": "12:00 m. d.",
   "contactEmail": "emmanuelaguerorojas@gmail.com",
   "venue": {
-    "name": "Centro Cultural Costarricense Norteamericano",
+    "name": "Biblioteca Mark Twain, Centro Cultural Costarricense Norteamericano",
     "shortName": "CCCN",
     "address": "C. 37, San José, Dent, 11501, Costa Rica",
-    "mapsUrl": "https://maps.google.com/?q=Centro+Cultural+Costarricense+Norteamericano+Dent"
+    "mapsUrl": "https://maps.google.com/?q=Biblioteca+Mark+Twain+Centro+Cultural+Costarricense+Norteamericano+Dent"
   },
   "cover": "/assets/imagenes/events/grok-bot-meetup-san-jose-cover-dec5.png",
   "coverAlt": "Portada del Grok Bot Meetup San José, sábado 5 de diciembre",
@@ -24,6 +24,9 @@
   "whatToBring": [
     "Laptop (o celular)",
     "Cuenta gratis en grok.com",
+    "Descargá Grok Bot: https://x.ai/bot",
+    "Tarjeta para canjear los créditos",
+    "Cuenta personal (no Team ni SSO de universidad)",
     "Tu CV o estudios previos (opcional)"
   ],
   "acknowledgment": "Gracias a American Spaces y al Centro Cultural Costarricense Norteamericano (CCCN).",

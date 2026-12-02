@@ -8,11 +8,6 @@ import { verifyAttendee } from "./luma-going.ts";
 const NOT_FOUND =
   "No encontramos ese correo en la lista de confirmados de Luma. Revisá que sea el mismo con el que te registraste o hablá con el staff.";
 
-const LINKS = {
-  existing: "https://credits.example/existing",
-  new: "https://credits.example/new",
-};
-
 function hashEmail(email: string): string {
   return createHash("sha256").update(email.trim().toLowerCase(), "utf8").digest("hex");
 }
@@ -26,7 +21,6 @@ function baseInput(
     eventExists: true,
     creditsEnabled: true,
     sources: {},
-    links: LINKS,
     ...overrides,
   };
 }
@@ -43,7 +37,7 @@ test("rechaza un correo que no está en la lista y no devuelve links", () => {
   assert.equal("links" in result, false);
 });
 
-test("acepta el correo con mayúsculas y espacios y devuelve los links", () => {
+test("el paso 1 acepta el correo con mayúsculas y espacios y no devuelve links", () => {
   const result = verifyAttendee(
     baseInput({
       email: "  Ana@Example.com  ",
@@ -51,7 +45,9 @@ test("acepta el correo con mayúsculas y espacios y devuelve los links", () => {
     }),
   );
 
-  assert.deepEqual(result, { ok: true, links: LINKS });
+  assert.deepEqual(result, { ok: true });
+  assert.equal("links" in result, false);
+  assert.equal(JSON.stringify(result).includes("http"), false);
 });
 
 test("acepta correos separados por coma o salto de línea", () => {
@@ -63,6 +59,7 @@ test("acepta correos separados por coma o salto de línea", () => {
   );
 
   assert.equal(result.ok, true);
+  assert.equal("links" in result, false);
 });
 
 test("el JSON por slug no habilita el correo en otro evento", () => {
@@ -88,7 +85,9 @@ test("el JSON por slug no habilita el correo en otro evento", () => {
 
   assert.equal(wrongEvent.ok, false);
   if (!wrongEvent.ok) assert.equal(wrongEvent.error, NOT_FOUND);
-  assert.deepEqual(rightEvent, { ok: true, links: LINKS });
+  assert.equal("links" in wrongEvent, false);
+  assert.deepEqual(rightEvent, { ok: true });
+  assert.equal("links" in rightEvent, false);
 });
 
 test("acepta un hash SHA-256 y también el archivo de hashes", () => {
@@ -107,8 +106,10 @@ test("acepta un hash SHA-256 y también el archivo de hashes", () => {
     }),
   );
 
-  assert.deepEqual(fromEnv, { ok: true, links: LINKS });
-  assert.deepEqual(fromFile, { ok: true, links: LINKS });
+  assert.deepEqual(fromEnv, { ok: true });
+  assert.deepEqual(fromFile, { ok: true });
+  assert.equal(JSON.stringify(fromEnv).includes("http"), false);
+  assert.equal(JSON.stringify(fromFile).includes("http"), false);
 });
 
 test("en producción no libera links si no hay lista configurada", () => {
@@ -148,16 +149,48 @@ test("un JSON inválido no abre la lista", () => {
   assert.equal(JSON.stringify(result).includes("credits.example"), false);
 });
 
-test("si el correo coincide pero faltan los links, no libera nada", () => {
+test("el paso 1 confirma el correo Going y no devuelve links", () => {
   const result = verifyAttendee(
     baseInput({
       sources: { emailsEnv: "ana@example.com" },
-      links: null,
     }),
   );
 
-  assert.equal(result.ok, false);
-  if (!result.ok) assert.equal(result.status, 503);
+  assert.deepEqual(result, { ok: true });
+  assert.equal("links" in result, false);
+  assert.equal(JSON.stringify(result).includes("example.com"), false);
+});
+
+test("la lista Going del alias grok-bot-101 confirma el meetup y no devuelve links", () => {
+  const emailsEnv = JSON.stringify({
+    "grok-bot-101": ["ana@example.com"],
+  });
+
+  const meetup = verifyAttendee(
+    baseInput({
+      slug: "grok-bot-meetup-san-jose",
+      email: "  ANA@example.com ",
+      sources: { emailsEnv },
+    }),
+  );
+  const legacy = verifyAttendee(
+    baseInput({
+      slug: "grok-bot-101",
+      sources: { emailsEnv },
+    }),
+  );
+  const other = verifyAttendee(
+    baseInput({
+      slug: "otro-evento",
+      sources: { emailsEnv },
+    }),
+  );
+
+  assert.deepEqual(meetup, { ok: true });
+  assert.deepEqual(legacy, { ok: true });
+  assert.equal("links" in meetup, false);
+  assert.equal(other.ok, false);
+  assert.equal(JSON.stringify(other).includes("http"), false);
 });
 
 test("rechaza un correo con formato inválido", () => {

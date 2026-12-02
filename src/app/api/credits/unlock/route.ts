@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { unlockCredits, checkRateLimitAsync, recordAttempt } from "@/lib/events/credits";
 import { getEventBySlug } from "@/lib/events/load";
+import { lumaHashesFilePath, readOptionalTextFile } from "@/lib/events/luma-going";
 import { canonicalEventSlug } from "@/lib/events/slug-aliases";
+
+export const runtime = "nodejs";
 
 const CACHE_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
@@ -56,20 +59,26 @@ export async function POST(request: Request) {
   const bodyObj = body as Record<string, unknown>;
   const rawSlug = bodyObj.slug;
   const rawCode = bodyObj.code;
+  const rawEmail = bodyObj.email;
 
-  if (typeof rawSlug !== "string" || typeof rawCode !== "string") {
+  if (
+    typeof rawSlug !== "string" ||
+    typeof rawCode !== "string" ||
+    typeof rawEmail !== "string"
+  ) {
     return jsonResponse(
-      { ok: false, error: "Falta el código o el evento." },
+      { ok: false, error: "Falta el correo, el código o el evento." },
       400,
     );
   }
 
   const slug = canonicalEventSlug(rawSlug.trim());
   const code = rawCode;
+  const email = rawEmail;
 
-  if (!slug || !code.trim()) {
+  if (!slug || !code.trim() || !email.trim()) {
     return jsonResponse(
-      { ok: false, error: "Falta el código o el evento." },
+      { ok: false, error: "Falta el correo, el código o el evento." },
       400,
     );
   }
@@ -84,27 +93,29 @@ export async function POST(request: Request) {
   }
 
   const event = await getEventBySlug(slug);
-  if (!event || !event.creditsEnabled) {
-    return jsonResponse(
-      { ok: false, error: "Este evento no tiene créditos activos." },
-      404,
-    );
+  const result = unlockCredits({
+    slug,
+    code,
+    email,
+    eventExists: Boolean(event),
+    creditsEnabled: Boolean(event?.creditsEnabled),
+    sources: {
+      emailsEnv: process.env.LUMA_GOING_EMAILS,
+      hashesEnv: process.env.LUMA_GOING_EMAIL_HASHES,
+      hashesFile: readOptionalTextFile(lumaHashesFilePath()),
+    },
+  });
+
+  if (!result.ok) {
+    if (result.reason === "rejected") recordAttempt(ip, slug);
+    if (result.reason === "config_missing") {
+      console.error(`[credits] Faltan variables para el evento: ${slug}`);
+    }
+    return jsonResponse({ ok: false, error: result.error }, result.status);
   }
 
-  const result = unlockCredits(slug, code);
-
-  if (result.error === "config_missing") {
-    console.error(`[credits] Missing env var for event: ${slug}`);
-    return jsonResponse(
-      { ok: false, error: "Los créditos no están disponibles ahora." },
-      503,
-    );
-  }
-
-  if (result.error === "invalid_code") {
-    recordAttempt(ip, slug);
-    return jsonResponse({ ok: false, error: "Código incorrecto." }, 401);
-  }
-
-  return jsonResponse({ ok: true, links: result.links }, 200);
+  return jsonResponse(
+    { ok: true, links: { existing: result.links.existing, new: result.links.new } },
+    200,
+  );
 }

@@ -24,7 +24,7 @@ export const t = {
   agenda: "Agenda",
   claimCredits: "Reclamar créditos",
   claimCreditsLead:
-    "Confirmá el correo con el que te registraste en Luma para canjear créditos de Grok Bot o Cursor.",
+    "Confirmá el correo de Luma y el código del evento para canjear créditos de Grok Bot o Cursor.",
   creditsStep: "Paso",
   creditsStepOf: "de",
   lumaEmail: "Correo de Luma",
@@ -32,17 +32,30 @@ export const t = {
   lumaEmailPlaceholder: "tu-correo@ejemplo.com",
   verify: "Verificar",
   verifying: "Verificando…",
-  emailConfirmed: "Correo confirmado. Elegí el tipo de cuenta para ver el link.",
+  emailConfirmed: "Correo confirmado. Ahora ingresá el código que dan en el evento.",
+  eventCode: "Código de acceso",
+  eventCodeHint: "Te lo dan en el evento. Sin este código no se muestran los links.",
+  codePlaceholder: "Ingresá el código",
+  continueCode: "Continuar",
+  validating: "Validando…",
+  factorsRejected: "El correo o el código no coinciden. Revisalos y probá de nuevo.",
+  backToEmail: "Volver al correo",
+  backToCode: "Volver al código",
   validateError: "No se pudo validar. Intentá de nuevo.",
   tooManyAttempts:
     "Demasiados intentos. Esperá un rato antes de volver a probar.",
   creditsUnavailable:
     "Los créditos no están disponibles ahora. Avisale a los organizadores.",
   chooseAccountType: "¿Qué tipo de cuenta tenés?",
-  imNewUser: "Soy usuario nuevo",
-  imNewUserDesc: "Nunca usé Grok Bot ni Cursor, o me registré hace poco.",
-  imExistingUser: "Ya tengo cuenta",
-  imExistingUserDesc: "Ya tengo cuenta y he usado el producto antes.",
+  accountNewTitle: "Cuenta nueva o después del 12 de oct",
+  accountNewDesc:
+    "No tengo cuenta, o la creé después del 12 de octubre. El link es para grok.com.",
+  accountFreeTitle: "Cuenta gratis anterior al 12 de oct",
+  accountFreeDesc:
+    "Tengo el plan gratis de antes y no he unificado. Primero unifico gratis y después uso el link de grok.com.",
+  accountPaidTitle: "Cuenta paga anterior al 12 de oct",
+  accountPaidDesc:
+    "Ya pago, o ya unifiqué una cuenta paga. El link es para cursor.com.",
   newUserTitle: "Créditos para usuario nuevo",
   newUserValue: "1 mes gratis de Premium (valor $30 USD)",
   newUserReq:
@@ -59,11 +72,22 @@ export const t = {
   existingUserStep1: "Iniciá sesión con tu cuenta.",
   existingUserStep2: "Abrí el link o escaneá el QR.",
   existingUserStep3: "Confirmá el canje.",
-  legacyNotice: "¿Tenés el plan gratuito antiguo?",
-  legacyInstructions:
-    "Primero unificá tu cuenta al nuevo plan gratuito, y después usá el link de usuario nuevo que ya te va a funcionar.",
-  legacyUnifyLink: "Unificar cuenta",
-  legacyUseNewLink: "Usar link de usuario nuevo",
+  linkForGrok: "Este link es para grok.com.",
+  linkForCursor: "Este link es para cursor.com.",
+  unifyFirstTitle: "Primero unificá al plan gratis",
+  unifyFirstBody:
+    "Abrí este paso y unificá la cuenta al plan gratis. Si te pide pagar, no pagués y avisale a un mentor.",
+  unifyLink: "Unificar cuenta gratis",
+  unifyThen: "Cuando ya unificaste, usá el link de créditos para grok.com.",
+  troubleshootTitle: "Si algo no cuadra",
+  troubleshootPersonal: "Usá tu cuenta personal, no una de Team ni el SSO de la universidad.",
+  troubleshootBrowser: "Abrí el link en el mismo navegador donde ya iniciaste sesión.",
+  troubleshootDownload: "Descargá Grok Bot en",
+  troubleshootUpgrade: "Elegí «Upgrade to Pro». Nunca «Upgrade with Grok».",
+  troubleshootZero:
+    "Revisá que el checkout muestre $0. Si sale 50% off, Black Friday, o unify pide pagar, no pagués y avisale a un mentor.",
+  troubleshootCard:
+    "Si la tarjeta falla o los créditos no aparecen después de refrescar, pasale tu correo a un mentor. Si la tarjeta insiste en rechazarse, abrí un ticket de soporte.",
   goToLink: "Ir al link",
   copyLink: "Copiar link",
   linkCopied: "¡Link copiado!",
@@ -81,7 +105,7 @@ export const t = {
   creditsFooterTerms:
     "Las condiciones del canje las define la plataforma y pueden cambiar.",
   creditsFooterPrivacy:
-    "Por favor no compartas los links antes del evento.",
+    "Por favor no compartas el código ni los links antes del evento.",
   howToGetThere: "Cómo llegar",
   openMaps: "Abrir en Maps",
   whatsapp: "WhatsApp",
