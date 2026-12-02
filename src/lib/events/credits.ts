@@ -140,26 +140,36 @@ type CreditsConfig = {
   links: CreditsLinks;
 };
 
+export function getCreditsLinks(slug: string): CreditsLinks | null {
+  const existingKey = envKey(slug, "LINK_EXISTING");
+  const newKey = envKey(slug, "LINK_NEW");
+  const existing = process.env[existingKey];
+  const next = process.env[newKey];
+
+  if (!existing || !next) {
+    return null;
+  }
+
+  return { existing, new: next };
+}
+
 function getCreditsConfig(slug: string): CreditsConfig | null {
   const codeKey = envKey(slug, "CODE");
   const existingKey = envKey(slug, "LINK_EXISTING");
   const newKey = envKey(slug, "LINK_NEW");
-
   const code = process.env[codeKey];
-  const existing = process.env[existingKey];
-  const next = process.env[newKey];
+  const links = getCreditsLinks(slug);
 
-  if (!code || !existing || !next) {
+  if (!code || !links) {
     if (!code) console.error(`[credits] Missing env: ${codeKey}`);
-    if (!existing) console.error(`[credits] Missing env: ${existingKey}`);
-    if (!next) console.error(`[credits] Missing env: ${newKey}`);
+    if (!process.env[existingKey]) {
+      console.error(`[credits] Missing env: ${existingKey}`);
+    }
+    if (!process.env[newKey]) console.error(`[credits] Missing env: ${newKey}`);
     return null;
   }
 
-  return {
-    code,
-    links: { existing, new: next },
-  };
+  return { code, links };
 }
 
 type UnlockResult =

@@ -24,15 +24,15 @@ export const t = {
   agenda: "Agenda",
   claimCredits: "Reclamar créditos",
   claimCreditsLead:
-    "Canjeá créditos de Grok Bot o Cursor para usar en la plataforma.",
+    "Confirmá el correo con el que te registraste en Luma para canjear créditos de Grok Bot o Cursor.",
   creditsStep: "Paso",
   creditsStepOf: "de",
-  eventCode: "Código del evento",
-  eventCodeHint: "Lo dan en el evento.",
-  codePlaceholder: "Ingresá el código",
-  unlock: "Continuar",
-  validating: "Validando…",
-  invalidCode: "Código incorrecto. Revisalo y probá de nuevo.",
+  lumaEmail: "Correo de Luma",
+  lumaEmailHint: "Usá el mismo correo con el que te registraste en Luma.",
+  lumaEmailPlaceholder: "tu-correo@ejemplo.com",
+  verify: "Verificar",
+  verifying: "Verificando…",
+  emailConfirmed: "Correo confirmado. Elegí el tipo de cuenta para ver el link.",
   validateError: "No se pudo validar. Intentá de nuevo.",
   tooManyAttempts:
     "Demasiados intentos. Esperá un rato antes de volver a probar.",
@@ -81,7 +81,7 @@ export const t = {
   creditsFooterTerms:
     "Las condiciones del canje las define la plataforma y pueden cambiar.",
   creditsFooterPrivacy:
-    "Por favor no compartas el código ni los links antes del evento.",
+    "Por favor no compartas los links antes del evento.",
   howToGetThere: "Cómo llegar",
   openMaps: "Abrir en Maps",
   whatsapp: "WhatsApp",
