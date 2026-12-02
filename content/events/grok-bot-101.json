@@ -95,6 +95,7 @@
     }
   ],
   "creditsEnabled": true,
+  "shareNote": true,
   "en": {
     "title": "Grok Bot Meetup San José",
     "subtitle": "Free in-person workshop",

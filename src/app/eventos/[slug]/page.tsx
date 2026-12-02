@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { EventDetailView } from "@/components/EventDetailView";
+import { getAllAmbassadors } from "@/lib/ambassadors/load";
 import { getAllEvents, getEventBySlug } from "@/lib/events/load";
 import type { CommunityEventRecord } from "@/lib/i18n/localizeEvent";
 
@@ -72,10 +73,13 @@ export default async function EventDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const ambassadors = event.shareNote ? await getAllAmbassadors() : [];
+
   return (
     <EventDetailView
       event={event}
       eventUrl={`${SITE_URL}/eventos/${slug}`}
+      ambassadors={ambassadors}
     />
   );
 }

@@ -544,7 +544,8 @@
   padding-top: 0.35rem;
 }
 
-.page[data-presentation="true"] .body > :not(.stageKeep) {
+.page[data-presentation="true"] .body > :not(.stageKeep),
+.page[data-presentation="true"] .shareNoteHost {
   display: none;
 }
 

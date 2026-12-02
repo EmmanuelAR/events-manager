@@ -105,6 +105,11 @@ export const dictionaries = {
     privacyPhotos: "Privacidad",
     acknowledgment: "Importante",
     summary: "Descripción",
+    shareNoteEyebrow: "Instagram y LinkedIn",
+    shareNoteTitle: "Compartí el meetup",
+    shareNoteBody:
+      "Si subís un post en Instagram o LinkedIn durante o después del meetup, etiquetanos a los tres Build Ambassadors. Así ayudás a darle más visibilidad a la comunidad y a que sigamos organizando más eventos gratis como este.",
+    shareNoteRole: "Build Ambassadors, part of the SpaceXSI Community.",
   },
   en: {
     events: "Events",
@@ -210,6 +215,11 @@ export const dictionaries = {
     privacyPhotos: "Privacy",
     acknowledgment: "Acknowledgments",
     summary: "About",
+    shareNoteEyebrow: "Instagram and LinkedIn",
+    shareNoteTitle: "Share the meetup",
+    shareNoteBody:
+      "If you share a post on Instagram or LinkedIn during or after the meetup, tag the three Build Ambassadors. It helps give the community more visibility so we can keep organizing more free events like this.",
+    shareNoteRole: "Build Ambassadors, part of the SpaceXSI Community.",
   },
 } as const;
 
