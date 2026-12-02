@@ -35,7 +35,7 @@ function useMinWidth(query: string) {
 
 export function CreditsClaim({ slug, enabled }: Props) {
   const [step, setStep] = useState<Step>(1);
-  const [code, setCode] = useState("");
+  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [links, setLinks] = useState<Links | null>(null);
@@ -116,7 +116,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
     return null;
   }
 
-  async function onUnlock(event: React.FormEvent) {
+  async function onVerify(event: React.FormEvent) {
     event.preventDefault();
     if (retryAfter !== null && retryAfter > 0) return;
 
@@ -124,10 +124,10 @@ export function CreditsClaim({ slug, enabled }: Props) {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/credits/unlock", {
+      const response = await fetch("/api/verify-attendee", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, code }),
+        body: JSON.stringify({ slug, email }),
       });
 
       const data = (await response.json()) as {
@@ -150,13 +150,15 @@ export function CreditsClaim({ slug, enabled }: Props) {
       }
 
       if (!response.ok || !data.ok || !data.links) {
-        setError(data.error ?? t.invalidCode);
+        setLinks(null);
+        setError(data.error ?? t.validateError);
         return;
       }
 
       setLinks(data.links);
       setStep(2);
     } catch {
+      setLinks(null);
       setError(t.validateError);
     } finally {
       setLoading(false);
@@ -177,6 +179,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
       setQrDataUrl("");
       setStep(2);
     } else if (step === 2) {
+      setLinks(null);
       setStep(1);
     }
   }
@@ -212,39 +215,43 @@ export function CreditsClaim({ slug, enabled }: Props) {
         </p>
       </div>
 
-      {/* Step 1: Code input */}
       {step === 1 && (
-        <form className={styles.stepContent} onSubmit={onUnlock}>
-          <label className={styles.label} htmlFor="credits-code">
-            {t.eventCode}
+        <form className={styles.stepContent} onSubmit={onVerify} aria-busy={loading}>
+          <label className={styles.label} htmlFor="luma-email">
+            {t.lumaEmail}
           </label>
-          <p className={styles.hint}>{t.eventCodeHint}</p>
+          <p className={styles.hint}>{t.lumaEmailHint}</p>
           <input
-            id="credits-code"
+            id="luma-email"
+            name="email"
             className={styles.input}
-            type="password"
-            autoComplete="off"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            placeholder={t.codePlaceholder}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder={t.lumaEmailPlaceholder}
             required
-            disabled={retryAfter !== null && retryAfter > 0}
+            aria-invalid={error ? true : undefined}
+            disabled={loading || (retryAfter !== null && retryAfter > 0)}
           />
-          {error && (
+          {error ? (
             <p className={styles.error} role="alert">
               {error}
-              {retryAfter !== null && retryAfter > 0 && (
+              {retryAfter !== null && retryAfter > 0 ? (
                 <span className={styles.retryTimer}>
                   {" "}({Math.ceil(retryAfter / 60)} min)
                 </span>
-              )}
+              ) : null}
             </p>
-          )}
+          ) : null}
           <Button
             type="submit"
-            disabled={loading || !code.trim() || (retryAfter !== null && retryAfter > 0)}
+            disabled={loading || !email.trim() || (retryAfter !== null && retryAfter > 0)}
           >
-            {loading ? t.validating : t.unlock}
+            {loading ? t.verifying : t.verify}
           </Button>
         </form>
       )}
@@ -252,6 +259,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
       {/* Step 2: Choose account type */}
       {step === 2 && (
         <div className={styles.stepContent}>
+          <p className={styles.hint}>{t.emailConfirmed}</p>
           <p className={styles.choiceTitle}>{t.chooseAccountType}</p>
           <div className={styles.cardGrid}>
             <button
@@ -275,7 +283,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
       )}
 
       {/* Step 3: Instructions + QR */}
-      {step === 3 && audience && (
+      {step === 3 && audience && links && (
         <div className={styles.stepContent}>
           {audience === "new" ? (
             <div className={styles.instructions}>

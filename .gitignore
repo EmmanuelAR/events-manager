@@ -30,6 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# Lista de hashes de Luma (solo servidor). Nunca commitear hashes reales.
+/data/luma-going.hashes
+
 # env files
 .env
 .env.local

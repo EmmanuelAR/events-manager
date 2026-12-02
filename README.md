@@ -19,9 +19,26 @@ Esos valores **no** van en el JSON público.
 ## Variables de entorno
 
 - `NEXT_PUBLIC_SITE_URL`: URL pública del sitio (canonical, OG, sitemap). Fallback: `https://eventos-costa-rica.vercel.app`
-- `CREDITS_<SLUG>_CODE/LINK_EXISTING/LINK_NEW`: códigos y links de créditos por evento
+- `CREDITS_<SLUG>_CODE/LINK_EXISTING/LINK_NEW`: códigos y links de créditos por evento. El slug va en el nombre de la variable (`mi-evento` → `CREDITS_MI_EVENTO_LINK_NEW`).
+- `LUMA_GOING_EMAILS`: correos Going de Luma, separados por coma o salto de línea, o un JSON por slug `{"tu-slug":["persona@example.com"]}`. Solo servidor.
+- `LUMA_GOING_EMAIL_HASHES`: misma forma, con SHA-256 en hex minúsculas, si no querés guardar correos en claro.
+- `data/luma-going.hashes`: archivo opcional de servidor, un hash por línea. Está en `.gitignore` y no se importa en el cliente.
 - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`: rate limiting persistente (opcional; sin ellos se usa memoria)
 - Alternativamente, `KV_REST_API_URL` / `KV_REST_API_TOKEN` si usás Vercel KV
+
+Si no hay lista Going configurada, `POST /api/verify-attendee` no entrega links.
+
+## Confirmar asistentes de Luma
+
+La sección Reclamar créditos pide el correo con el que la persona se registró en Luma. El servidor lo compara con la lista Going y, si coincide, devuelve los links. Esos links no van en el HTML ni en el bundle.
+
+Para armar la variable desde el CSV exportado de Luma:
+
+```bash
+node scripts/luma-going.mjs invitados.csv --slug tu-slug
+```
+
+El script deja solo `approval_status` approved, normaliza el correo (`trim` + minúsculas), quita duplicados y no usa dependencias. Pegá una sola variable en Vercel. No subas el CSV, los correos ni los hashes al repositorio.
 
 ## Agregar un evento
 

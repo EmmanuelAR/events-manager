@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { legacySlugsFor } from "./slug-aliases";
+import { canonicalEventSlug, legacySlugsFor } from "./slug-aliases.ts";
 import type { CreditsLinks } from "./types";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -125,7 +125,8 @@ function lookupCreditEnv(
   slug: string,
   suffix: string,
 ): { key: string; value: string | undefined } {
-  const keys = [slug, ...legacySlugsFor(slug)].map((candidate) =>
+  const canonical = canonicalEventSlug(slug);
+  const keys = [canonical, ...legacySlugsFor(canonical)].map((candidate) =>
     envKey(candidate, suffix),
   );
 
@@ -162,22 +163,31 @@ type CreditsConfig = {
   links: CreditsLinks;
 };
 
+export function getCreditsLinks(slug: string): CreditsLinks | null {
+  const existing = lookupCreditEnv(slug, "LINK_EXISTING");
+  const next = lookupCreditEnv(slug, "LINK_NEW");
+
+  if (!existing.value || !next.value) {
+    return null;
+  }
+
+  return { existing: existing.value, new: next.value };
+}
+
 function getCreditsConfig(slug: string): CreditsConfig | null {
   const code = lookupCreditEnv(slug, "CODE");
   const existing = lookupCreditEnv(slug, "LINK_EXISTING");
   const next = lookupCreditEnv(slug, "LINK_NEW");
+  const links = getCreditsLinks(slug);
 
-  if (!code.value || !existing.value || !next.value) {
+  if (!code.value || !links) {
     if (!code.value) console.error(`[credits] Missing env: ${code.key}`);
     if (!existing.value) console.error(`[credits] Missing env: ${existing.key}`);
     if (!next.value) console.error(`[credits] Missing env: ${next.key}`);
     return null;
   }
 
-  return {
-    code: code.value,
-    links: { existing: existing.value, new: next.value },
-  };
+  return { code: code.value, links };
 }
 
 type UnlockResult =
