@@ -11,6 +11,8 @@ export type LocalizedEventContent = {
   subtitle?: string;
   coverAlt?: string;
   summary?: string;
+  doorsOpen?: string;
+  contactEmail?: string;
   whoCanAttend?: string;
   whatToBring?: string[];
   privacy?: string;
@@ -42,6 +44,8 @@ export function localizeEvent(
     subtitle: en.subtitle ?? base.subtitle,
     coverAlt: en.coverAlt ?? base.coverAlt,
     summary: en.summary ?? base.summary,
+    doorsOpen: en.doorsOpen ?? base.doorsOpen,
+    contactEmail: en.contactEmail ?? base.contactEmail,
     whoCanAttend: en.whoCanAttend ?? base.whoCanAttend,
     whatToBring: en.whatToBring ?? base.whatToBring,
     privacy: en.privacy ?? base.privacy,

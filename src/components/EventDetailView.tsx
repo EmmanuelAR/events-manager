@@ -9,6 +9,7 @@ import { LumaCheckoutButton } from "@/components/LumaCheckoutButton";
 import { ShareNote } from "@/components/ShareNote";
 import type { Ambassador } from "@/lib/ambassadors/types";
 import { formatEventDate, formatEventTimeRange, buildIcs } from "@/lib/events/format";
+import type { MaterialItem } from "@/lib/events/types";
 import { localizeEvent, type CommunityEventRecord } from "@/lib/i18n/localizeEvent";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import styles from "@/app/eventos/[slug]/page.module.css";
@@ -45,6 +46,16 @@ function setPresentationQuery(active: boolean) {
   window.dispatchEvent(new Event(PRESENTATION_EVENT));
 }
 
+function grokAccountUrl(materials: MaterialItem[]): string | undefined {
+  return materials.find((item) => {
+    try {
+      return new URL(item.url).hostname.replace(/^www\./, "") === "grok.com";
+    } catch {
+      return false;
+    }
+  })?.url;
+}
+
 export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
   const { locale, t } = useLocale();
   const localized = localizeEvent(event, locale);
@@ -52,6 +63,14 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
     subscribeToPresentation,
     presentationFromLocation,
     () => false,
+  );
+  const accountUrl = grokAccountUrl(localized.materials);
+  const hasBring = Boolean(localized.whatToBring && localized.whatToBring.length > 0);
+  const showLinks = Boolean(
+    localized.whatsappUrl ||
+      localized.communityWhatsappUrl ||
+      accountUrl ||
+      localized.venue.mapsUrl,
   );
 
   useEffect(() => {
@@ -86,6 +105,10 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }
+
+  const placeName = localized.venue.shortName
+    ? `${localized.venue.name} (${localized.venue.shortName})`
+    : localized.venue.name;
 
   return (
     <article
@@ -129,26 +152,78 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                   localized.endsAt,
                   locale,
                 )}
+                {localized.doorsOpen ? (
+                  <>
+                    <br />
+                    <span className={styles.locationMuted}>
+                      {t.doorsOpenLabel} {localized.doorsOpen}
+                    </span>
+                  </>
+                ) : null}
               </span>
             </li>
             <li>
               <span className={styles.factLabel}>{t.place}</span>
               <span>
-                {localized.venue.name}
+                {placeName}
                 <br />
-                <span className={styles.locationMuted}>{localized.venue.address}</span>
+                <span className={styles.locationMuted}>
+                  {localized.venue.address}
+                </span>
+                {localized.venue.mapsUrl ? (
+                  <>
+                    <br />
+                    <a
+                      className={`${styles.mapsLink} ${styles.stageHide}`}
+                      href={localized.venue.mapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t.openMaps}
+                    </a>
+                  </>
+                ) : null}
               </span>
             </li>
           </ul>
 
-          <button
-            type="button"
-            className={styles.stageToggle}
-            onClick={togglePresentation}
-            aria-pressed={presenting}
-          >
-            {presenting ? t.exitPresentation : t.presentationMode}
-          </button>
+          <div className={styles.heroActions}>
+            {localized.lumaUrl ? (
+              <div className={styles.stageHide}>
+                {localized.lumaEventId ? (
+                  <LumaCheckoutButton
+                    eventId={localized.lumaEventId}
+                    eventUrl={localized.lumaUrl}
+                  />
+                ) : (
+                  <Button
+                    href={localized.lumaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t.requestJoin}
+                  </Button>
+                )}
+              </div>
+            ) : null}
+            <div className={styles.stageHide}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleDownloadIcs}
+              >
+                {t.addToCalendar}
+              </Button>
+            </div>
+            <button
+              type="button"
+              className={styles.stageToggle}
+              onClick={togglePresentation}
+              aria-pressed={presenting}
+            >
+              {presenting ? t.exitPresentation : t.presentationMode}
+            </button>
+          </div>
         </div>
 
         <div className={styles.qrCol}>
@@ -168,93 +243,52 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           </div>
         ) : null}
 
-        <section className={`${styles.block} ${styles.spanFull}`} id="descripcion">
-          <h2 className={styles.heading}>{t.summary}</h2>
-          <div className={styles.moduleBody}>
-            <p className={styles.summaryText}>{localized.summary}</p>
-          </div>
-        </section>
-
-        {localized.lumaUrl ? (
-          <section className={`${styles.module} ${styles.spanFull}`}>
-            <h2 className={styles.registerTitle}>{t.registration}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.registerCopy}>{t.registrationCopy}</p>
-              <div className={styles.actions}>
-                {localized.lumaEventId ? (
-                  <LumaCheckoutButton
-                    eventId={localized.lumaEventId}
-                    eventUrl={localized.lumaUrl}
-                  />
-                ) : (
-                  <Button
-                    href={localized.lumaUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t.requestJoin}
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={handleDownloadIcs}
-                >
-                  {t.addToCalendar}
-                </Button>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {localized.whoCanAttend ? (
-          <section className={styles.block} id="quien-puede-asistir">
-            <h2 className={styles.heading}>{t.whoCanAttend}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{localized.whoCanAttend}</p>
-            </div>
-          </section>
-        ) : null}
-
-        {localized.whatToBring && localized.whatToBring.length > 0 ? (
-          <section className={styles.block} id="que-traer">
-            <h2 className={styles.heading}>{t.whatToBring}</h2>
-            <div className={styles.moduleBody}>
+        <div
+          className={`${styles.split} ${styles.spanFull} ${styles.stageKeep}`}
+          data-single={hasBring ? undefined : "true"}
+        >
+          {hasBring ? (
+            <section
+              className={`${styles.block} ${styles.stageHide}`}
+              id="que-traer"
+            >
+              <h2 className={styles.heading}>{t.whatToBring}</h2>
               <ul className={styles.bringList}>
-                {localized.whatToBring.map((item, index) => (
-                  <li key={index}>{item}</li>
+                {localized.whatToBring?.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
-            </div>
-          </section>
-        ) : null}
+            </section>
+          ) : null}
 
-        <section
-          className={`${styles.block} ${styles.spanFull} ${styles.stageKeep}`}
-          id="agenda"
-        >
-          <h2 className={styles.heading}>{t.agenda}</h2>
-          <div className={styles.moduleBody}>
+          <section
+            className={`${styles.block} ${styles.stageKeep}`}
+            id="agenda"
+          >
+            <h2 className={styles.heading}>{t.agenda}</h2>
             <ol className={styles.agenda}>
               {localized.agenda.map((item, index) => (
                 <li
                   key={`${item.time ?? index}-${item.title}`}
                   className={styles.agendaItem}
                 >
-                  {item.time ? (
-                    <span className={styles.agendaTime}>{item.time}</span>
-                  ) : (
-                    <span className={styles.agendaTime} aria-hidden="true"></span>
-                  )}
+                  <span
+                    className={styles.agendaTime}
+                    data-empty={item.time ? undefined : "true"}
+                  >
+                    {item.time ?? ""}
+                  </span>
                   <div>
                     <strong>{item.title}</strong>
-                    {item.note ? <p className={styles.noteMuted}>{item.note}</p> : null}
+                    {item.note ? (
+                      <p className={styles.noteMuted}>{item.note}</p>
+                    ) : null}
                   </div>
                 </li>
               ))}
             </ol>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <div className={styles.spanFull}>
           <CreditsClaim
@@ -263,15 +297,41 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           />
         </div>
 
-        <section className={styles.block} id="lugar">
-          <h2 className={styles.heading}>{t.howToGetThere}</h2>
-          <div className={styles.moduleBody}>
-            <p>
-              <strong>{localized.venue.name}</strong>
-            </p>
-            <p className={styles.locationMuted}>{localized.venue.address}</p>
-            {localized.venue.mapsUrl ? (
-              <div className={styles.inlineActions}>
+        {showLinks ? (
+          <section className={`${styles.block} ${styles.spanFull}`} id="links">
+            <h2 className={styles.heading}>{t.usefulLinks}</h2>
+            <div className={styles.actions}>
+              {localized.whatsappUrl ? (
+                <Button
+                  href={localized.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="secondary"
+                >
+                  {t.eventWhatsapp}
+                </Button>
+              ) : null}
+              {localized.communityWhatsappUrl ? (
+                <Button
+                  href={localized.communityWhatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="secondary"
+                >
+                  {t.communityWhatsapp}
+                </Button>
+              ) : null}
+              {accountUrl ? (
+                <Button
+                  href={accountUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="secondary"
+                >
+                  {t.createGrokAccount}
+                </Button>
+              ) : null}
+              {localized.venue.mapsUrl ? (
                 <Button
                   href={localized.venue.mapsUrl}
                   target="_blank"
@@ -280,99 +340,19 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                 >
                   {t.openMaps}
                 </Button>
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        {localized.whatsappUrl || localized.communityWhatsappUrl ? (
-          <section className={styles.block} id="whatsapp">
-            <h2 className={styles.heading}>{t.whatsapp}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionLead}>{t.whatsappLead}</p>
-              <div className={styles.whatsappGroups}>
-                {localized.whatsappUrl ? (
-                  <div className={styles.whatsappGroup}>
-                    <strong>{t.whatsappEventLabel}</strong>
-                    <p className={styles.noteMuted}>{t.whatsappEventHint}</p>
-                    <Button
-                      href={localized.whatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      variant="secondary"
-                    >
-                      {t.joinEventGroup}
-                    </Button>
-                  </div>
-                ) : null}
-                {localized.communityWhatsappUrl ? (
-                  <div className={styles.whatsappGroup}>
-                    <strong>{t.whatsappCommunityLabel}</strong>
-                    <p className={styles.noteMuted}>{t.whatsappCommunityHint}</p>
-                    <Button
-                      href={localized.communityWhatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      variant="secondary"
-                    >
-                      {t.joinCommunityGroup}
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
+              ) : null}
             </div>
           </section>
         ) : null}
 
-        {localized.privacy ? (
-          <section className={styles.block} id="privacidad">
-            <h2 className={styles.heading}>{t.privacyPhotos}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{localized.privacy}</p>
-            </div>
-          </section>
-        ) : null}
+        <div className={`${styles.close} ${styles.spanFull}`}>
+          {localized.acknowledgment ? (
+            <p className={styles.thanks}>{localized.acknowledgment}</p>
+          ) : null}
 
-        {localized.acknowledgment ? (
-          <section className={styles.block} id="importante">
-            <h2 className={styles.heading}>{t.acknowledgment}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{localized.acknowledgment}</p>
-            </div>
-          </section>
-        ) : null}
-
-        <section className={styles.block} id="materiales">
-          <h2 className={styles.heading}>{t.materials}</h2>
-          <div className={styles.moduleBody}>
-            {localized.materials.length > 0 ? (
-              <ul className={styles.materials}>
-                {localized.materials.map((material) => (
-                  <li key={material.url}>
-                    <a
-                      href={material.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={styles.materialLink}
-                    >
-                      <span>{material.label}</span>
-                      <span className={styles.materialKind}>
-                        {material.kind === "file" ? t.file : t.link}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.noteMuted}>{t.noMaterials}</p>
-            )}
-          </div>
-        </section>
-
-        {localized.faq && localized.faq.length > 0 ? (
-          <section className={`${styles.block} ${styles.spanFull}`} id="faq">
-            <h2 className={styles.heading}>{t.faq}</h2>
-            <div className={styles.moduleBody}>
+          {localized.faq && localized.faq.length > 0 ? (
+            <section className={styles.block} id="faq">
+              <h2 className={styles.heading}>{t.faq}</h2>
               <div className={styles.faq}>
                 {localized.faq.map((item) => (
                   <details key={item.question} className={styles.faqItem}>
@@ -381,9 +361,18 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                   </details>
                 ))}
               </div>
-            </div>
-          </section>
-        ) : null}
+            </section>
+          ) : null}
+
+          {localized.contactEmail ? (
+            <p className={styles.finePrint}>
+              {t.contactLabel}{" "}
+              <a href={`mailto:${localized.contactEmail}`}>
+                {localized.contactEmail}
+              </a>
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <p className={`${styles.shell} ${styles.stageDisclaimer}`}>
