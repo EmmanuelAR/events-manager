@@ -54,6 +54,8 @@ export type CommunityEvent = {
   materials: MaterialItem[];
   faq?: FaqItem[];
   creditsEnabled: boolean;
+  /** Invitación a compartir el meetup y etiquetar a los Build Ambassadors */
+  shareNote?: boolean;
 };
 
 export type CreditsLinks = {

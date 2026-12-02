@@ -6,6 +6,8 @@ import { Button } from "@/components/Button";
 import { CreditsClaim } from "@/components/CreditsClaim";
 import { EventQr } from "@/components/EventQr";
 import { LumaCheckoutButton } from "@/components/LumaCheckoutButton";
+import { ShareNote } from "@/components/ShareNote";
+import type { Ambassador } from "@/lib/ambassadors/types";
 import { formatEventDate, formatEventTimeRange, buildIcs } from "@/lib/events/format";
 import { localizeEvent, type CommunityEventRecord } from "@/lib/i18n/localizeEvent";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -14,6 +16,7 @@ import styles from "@/app/eventos/[slug]/page.module.css";
 type Props = {
   event: CommunityEventRecord;
   eventUrl: string;
+  ambassadors: Ambassador[];
 };
 
 const PRESENTATION_EVENT = "events-presentation-change";
@@ -42,7 +45,7 @@ function setPresentationQuery(active: boolean) {
   window.dispatchEvent(new Event(PRESENTATION_EVENT));
 }
 
-export function EventDetailView({ event, eventUrl }: Props) {
+export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
   const { locale, t } = useLocale();
   const localized = localizeEvent(event, locale);
   const presenting = useSyncExternalStore(
@@ -159,6 +162,12 @@ export function EventDetailView({ event, eventUrl }: Props) {
       </div>
 
       <div className={`${styles.shell} ${styles.body}`}>
+        {localized.shareNote && ambassadors.length > 0 ? (
+          <div className={`${styles.spanFull} ${styles.shareNoteHost}`}>
+            <ShareNote ambassadors={ambassadors} />
+          </div>
+        ) : null}
+
         <section className={`${styles.block} ${styles.spanFull}`} id="descripcion">
           <h2 className={styles.heading}>{t.summary}</h2>
           <div className={styles.moduleBody}>
