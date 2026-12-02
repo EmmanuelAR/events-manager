@@ -19,6 +19,8 @@ export type FaqItem = {
 
 export type Venue = {
   name: string;
+  /** Sigla corta para el hero, por ejemplo CCCN. */
+  shortName?: string;
   address: string;
   mapsUrl?: string;
 };
@@ -41,6 +43,10 @@ export type CommunityEvent = {
   whatsappUrl?: string;
   /** Grupo de WhatsApp de la comunidad en general */
   communityWhatsappUrl?: string;
+  /** Hora de entrada, ya formateada. Ej. "12:00 m. d." */
+  doorsOpen?: string;
+  /** Correo público de consultas. */
+  contactEmail?: string;
   summary: string;
   /** Quién puede asistir */
   whoCanAttend?: string;

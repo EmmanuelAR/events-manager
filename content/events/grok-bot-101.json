@@ -1,13 +1,16 @@
 {
   "slug": "grok-bot-101",
   "title": "Grok Bot Meetup San José",
-  "subtitle": "Taller presencial y gratuito",
+  "subtitle": "Taller presencial y gratis para usar Grok Bot desde cero y armar tu CV y portafolio",
   "status": "upcoming",
   "startsAt": "2026-12-05T13:00:00-06:00",
   "endsAt": "2026-12-05T17:00:00-06:00",
   "timezone": "America/Costa_Rica",
+  "doorsOpen": "12:00 m. d.",
+  "contactEmail": "emmanuelaguerorojas@gmail.com",
   "venue": {
     "name": "Centro Cultural Costarricense Norteamericano",
+    "shortName": "CCCN",
     "address": "C. 37, San José, Dent, 11501, Costa Rica",
     "mapsUrl": "https://maps.google.com/?q=Centro+Cultural+Costarricense+Norteamericano+Dent"
   },
@@ -17,81 +20,54 @@
   "lumaEventId": "emnhgsf3",
   "whatsappUrl": "https://chat.whatsapp.com/HPy6hmmU0cU8hhdc7emMGH",
   "communityWhatsappUrl": "https://chat.whatsapp.com/EjedY8Yysb8Bhuevn1zsKV",
-  "summary": "Taller presencial y gratuito para aprender a usar Grok Bot desde cero, como un compañero de trabajo más. No ocupás saber programar ni tener experiencia con IA. Vas a construir tu currículum y tu portafolio desde cero con IA, y a ver cómo usar Grok Bot para buscar trabajo y adaptarte al mundo laboral de hoy. Evento sin fines de lucro. Registro y entrada desde las 12:00 m. d. Inicio del taller: 1:00 p. m. Cupo limitado y registro con aprobación en Luma.",
-  "whoCanAttend": "El evento es abierto al público y a estudiantes. Es útil si buscás trabajo, estás empezando tu carrera o querés ver la IA en un caso real. El cupo es limitado y el registro requiere aprobación. Si no podés venir, cancelá tu registro en un clic para que le toque a otra persona.",
+  "summary": "Taller presencial y gratis para usar Grok Bot desde cero y armar tu CV y portafolio. Cupo limitado en Luma.",
   "whatToBring": [
-    "Tu laptop (recomendado). Si no tenés, podés usar tu celular.",
-    "Una cuenta personal de Grok Bot lista. Podés crearla antes en grok.com",
-    "Te recomendamos crear tu cuenta, o unificarla si ya tenés una cuenta gratuita anterior, antes del evento. Así aprovechás mejor el tiempo del taller.",
-    "Información previa para trabajar: currículums anteriores, estudios y certificaciones. Si no tenés nada, trabajaremos con contenido de ejemplo."
+    "Laptop (o celular)",
+    "Cuenta gratis en grok.com",
+    "Tu CV o estudios previos (opcional)"
   ],
-  "privacy": "Los datos de tu registro se usan solo para darte acceso al evento por Luma y no se guardan después. Nunca te pediremos cédula, dirección, contraseñas ni datos bancarios. El grupo de WhatsApp es voluntario. Quienes se unan podrán ver los números de teléfono de los demás participantes del grupo. Consultas: emmanuelaguerorojas@gmail.com",
-  "acknowledgment": "Agradecimiento especial a American Spaces y al Centro Cultural Costarricense-Norteamericano (CCCN) por su apoyo para hacer posible este taller y por abrir sus puertas a la comunidad joven de Costa Rica.",
+  "acknowledgment": "Gracias a American Spaces y al Centro Cultural Costarricense Norteamericano (CCCN).",
   "agenda": [
     {
       "time": "12:00 m. d.",
-      "title": "Registro y entrada",
-      "note": "Llegá temprano; el cupo es limitado."
+      "title": "Registro"
     },
     {
       "time": "1:00 p. m.",
-      "title": "Cuenta y créditos",
-      "note": "Revisamos tu cuenta de Grok Bot y, si corresponde, canjeás créditos."
+      "title": "Cuenta y créditos"
     },
     {
-      "title": "Demo en vivo",
-      "note": "Qué es un bot, cómo darle un trabajo, conectar herramientas, rutinas y archivos."
+      "title": "Demo"
     },
     {
-      "title": "Práctica con ayuda",
-      "note": "Creás tu propio bot y lo usás para armar tu currículum y tu portafolio."
+      "title": "CV y portafolio"
     },
     {
-      "title": "Pulir y exportar",
-      "note": "Dejá el resultado listo para compartir."
+      "title": "Pulir y exportar"
     },
     {
-      "title": "Cierre y networking",
-      "note": "Quien quiera muestra su resultado, café y espacio para conocer gente."
+      "title": "Cierre"
     }
   ],
   "materials": [
     {
-      "label": "Registro en Luma",
-      "url": "https://luma.com/emnhgsf3",
-      "kind": "link"
-    },
-    {
-      "label": "Crear cuenta de Grok Bot",
+      "label": "Crear cuenta en Grok Bot",
       "url": "https://grok.com",
-      "kind": "link"
-    },
-    {
-      "label": "Página de Grok Bot",
-      "url": "https://x.ai/bot",
       "kind": "link"
     }
   ],
   "faq": [
     {
-      "question": "¿Hay que pagar?",
-      "answer": "No. Es un taller presencial gratuito y sin fines de lucro."
+      "question": "¿Ocupás saber programar?",
+      "answer": "No. Tampoco ocupás experiencia con IA."
     },
     {
-      "question": "¿Necesito saber programar?",
-      "answer": "No. Tampoco ocupás experiencia previa con IA."
+      "question": "¿El cupo es automático?",
+      "answer": "No. Lo aprueban en Luma. Si no podés, cancelá."
     },
     {
-      "question": "¿Qué traigo?",
-      "answer": "Laptop (recomendado) o celular, cuenta personal de Grok Bot lista en grok.com, y si tenés currículums, estudios o certificaciones. Si no tenés nada, trabajamos con ejemplos."
-    },
-    {
-      "question": "¿El registro es directo?",
-      "answer": "No. En Luma pedís unirte y el host aprueba. Si no podés venir, cancelá para liberar el cupo."
-    },
-    {
-      "question": "¿Esto es un evento de la empresa?",
-      "answer": "No. Lo organizamos nosotros. Somos Build Ambassadors in the SpaceXSI Community. Evento independiente, con apoyo de American Spaces y el CCCN."
+      "question": "¿Es un evento de alguna empresa?",
+      "answer": "No. Build Ambassadors, part of the SpaceXSI Community. Independiente y sin fines de lucro."
     }
   ],
   "creditsEnabled": true,

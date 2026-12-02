@@ -146,17 +146,11 @@ body:has([data-presentation="true"]) footer {
   height: min(52vh, 28rem);
   pointer-events: none;
   z-index: -1;
-  background:
-    radial-gradient(
-      ellipse 55% 70% at 50% 0%,
-      rgba(255, 255, 255, 0.07),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 40% 50% at 70% 20%,
-      rgba(0, 188, 166, 0.06),
-      transparent 65%
-    );
+  background: radial-gradient(
+    ellipse 55% 70% at 50% 0%,
+    rgba(255, 255, 255, 0.07),
+    transparent 70%
+  );
 }
 
 .sr-only {

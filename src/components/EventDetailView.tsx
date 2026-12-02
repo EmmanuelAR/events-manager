@@ -9,7 +9,7 @@ import { LumaCheckoutButton } from "@/components/LumaCheckoutButton";
 import { ShareNote } from "@/components/ShareNote";
 import type { Ambassador } from "@/lib/ambassadors/types";
 import { formatEventDate, formatEventTimeRange, buildIcs } from "@/lib/events/format";
-import type { CommunityEvent } from "@/lib/events/types";
+import type { CommunityEvent, MaterialItem } from "@/lib/events/types";
 import { t } from "@/lib/i18n/dictionary";
 import styles from "@/app/eventos/[slug]/page.module.css";
 
@@ -45,18 +45,36 @@ function setPresentationQuery(active: boolean) {
   window.dispatchEvent(new Event(PRESENTATION_EVENT));
 }
 
+function grokAccountUrl(materials: MaterialItem[]): string | undefined {
+  return materials.find((item) => {
+    try {
+      return new URL(item.url).hostname.replace(/^www\./, "") === "grok.com";
+    } catch {
+      return false;
+    }
+  })?.url;
+}
+
 export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
   const presenting = useSyncExternalStore(
     subscribeToPresentation,
     presentationFromLocation,
     () => false,
   );
+  const accountUrl = grokAccountUrl(event.materials);
+  const hasBring = Boolean(event.whatToBring && event.whatToBring.length > 0);
+  const showLinks = Boolean(
+    event.whatsappUrl ||
+      event.communityWhatsappUrl ||
+      accountUrl ||
+      event.venue.mapsUrl,
+  );
 
   useEffect(() => {
     if (!presenting) return;
 
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+    function onKey(keyEvent: KeyboardEvent) {
+      if (keyEvent.key !== "Escape") return;
       setPresentationQuery(false);
     }
 
@@ -84,6 +102,10 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }
+
+  const placeName = event.venue.shortName
+    ? `${event.venue.name} (${event.venue.shortName})`
+    : event.venue.name;
 
   return (
     <article
@@ -123,26 +145,68 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                 {formatEventDate(event.startsAt)}
                 <br />
                 {formatEventTimeRange(event.startsAt, event.endsAt)}
+                {event.doorsOpen ? (
+                  <>
+                    <br />
+                    <span className={styles.locationMuted}>
+                      {t.doorsOpenLabel} {event.doorsOpen}
+                    </span>
+                  </>
+                ) : null}
               </span>
             </li>
             <li>
               <span className={styles.factLabel}>{t.place}</span>
               <span>
-                {event.venue.name}
+                {placeName}
                 <br />
                 <span className={styles.locationMuted}>{event.venue.address}</span>
+                {event.venue.mapsUrl ? (
+                  <>
+                    <br />
+                    <a
+                      className={`${styles.mapsLink} ${styles.stageHide}`}
+                      href={event.venue.mapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t.openMaps}
+                    </a>
+                  </>
+                ) : null}
               </span>
             </li>
           </ul>
 
-          <button
-            type="button"
-            className={styles.stageToggle}
-            onClick={togglePresentation}
-            aria-pressed={presenting}
-          >
-            {presenting ? t.exitPresentation : t.presentationMode}
-          </button>
+          <div className={styles.heroActions}>
+            {event.lumaUrl ? (
+              <div className={styles.stageHide}>
+                {event.lumaEventId ? (
+                  <LumaCheckoutButton
+                    eventId={event.lumaEventId}
+                    eventUrl={event.lumaUrl}
+                  />
+                ) : (
+                  <Button href={event.lumaUrl} target="_blank" rel="noreferrer">
+                    {t.requestJoin}
+                  </Button>
+                )}
+              </div>
+            ) : null}
+            <div className={styles.stageHide}>
+              <Button type="button" variant="secondary" onClick={handleDownloadIcs}>
+                {t.addToCalendar}
+              </Button>
+            </div>
+            <button
+              type="button"
+              className={styles.stageToggle}
+              onClick={togglePresentation}
+              aria-pressed={presenting}
+            >
+              {presenting ? t.exitPresentation : t.presentationMode}
+            </button>
+          </div>
         </div>
 
         <div className={styles.qrCol}>
@@ -162,84 +226,35 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           </div>
         ) : null}
 
-        <section className={`${styles.block} ${styles.spanFull}`} id="descripcion">
-          <h2 className={styles.heading}>{t.summary}</h2>
-          <div className={styles.moduleBody}>
-            <p className={styles.summaryText}>{event.summary}</p>
-          </div>
-        </section>
-
-        {event.lumaUrl ? (
-          <section className={`${styles.module} ${styles.spanFull}`}>
-            <h2 className={styles.registerTitle}>{t.registration}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.registerCopy}>{t.registrationCopy}</p>
-              <div className={styles.actions}>
-                {event.lumaEventId ? (
-                  <LumaCheckoutButton
-                    eventId={event.lumaEventId}
-                    eventUrl={event.lumaUrl}
-                  />
-                ) : (
-                  <Button
-                    href={event.lumaUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t.requestJoin}
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={handleDownloadIcs}
-                >
-                  {t.addToCalendar}
-                </Button>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {event.whoCanAttend ? (
-          <section className={styles.block} id="quien-puede-asistir">
-            <h2 className={styles.heading}>{t.whoCanAttend}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{event.whoCanAttend}</p>
-            </div>
-          </section>
-        ) : null}
-
-        {event.whatToBring && event.whatToBring.length > 0 ? (
-          <section className={styles.block} id="que-traer">
-            <h2 className={styles.heading}>{t.whatToBring}</h2>
-            <div className={styles.moduleBody}>
+        <div
+          className={`${styles.split} ${styles.spanFull} ${styles.stageKeep}`}
+          data-single={hasBring ? undefined : "true"}
+        >
+          {hasBring ? (
+            <section className={`${styles.block} ${styles.stageHide}`} id="que-traer">
+              <h2 className={styles.heading}>{t.whatToBring}</h2>
               <ul className={styles.bringList}>
-                {event.whatToBring.map((item, index) => (
-                  <li key={index}>{item}</li>
+                {event.whatToBring?.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
-            </div>
-          </section>
-        ) : null}
+            </section>
+          ) : null}
 
-        <section
-          className={`${styles.block} ${styles.spanFull} ${styles.stageKeep}`}
-          id="agenda"
-        >
-          <h2 className={styles.heading}>{t.agenda}</h2>
-          <div className={styles.moduleBody}>
+          <section className={`${styles.block} ${styles.stageKeep}`} id="agenda">
+            <h2 className={styles.heading}>{t.agenda}</h2>
             <ol className={styles.agenda}>
               {event.agenda.map((item, index) => (
                 <li
                   key={`${item.time ?? index}-${item.title}`}
                   className={styles.agendaItem}
                 >
-                  {item.time ? (
-                    <span className={styles.agendaTime}>{item.time}</span>
-                  ) : (
-                    <span className={styles.agendaTime} aria-hidden="true"></span>
-                  )}
+                  <span
+                    className={styles.agendaTime}
+                    data-empty={item.time ? undefined : "true"}
+                  >
+                    {item.time ?? ""}
+                  </span>
                   <div>
                     <strong>{item.title}</strong>
                     {item.note ? <p className={styles.noteMuted}>{item.note}</p> : null}
@@ -247,25 +262,48 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                 </li>
               ))}
             </ol>
-          </div>
-        </section>
-
-        <div className={styles.spanFull}>
-          <CreditsClaim
-            slug={event.slug}
-            enabled={event.creditsEnabled}
-          />
+          </section>
         </div>
 
-        <section className={styles.block} id="lugar">
-          <h2 className={styles.heading}>{t.howToGetThere}</h2>
-          <div className={styles.moduleBody}>
-            <p>
-              <strong>{event.venue.name}</strong>
-            </p>
-            <p className={styles.locationMuted}>{event.venue.address}</p>
-            {event.venue.mapsUrl ? (
-              <div className={styles.inlineActions}>
+        <div className={styles.spanFull}>
+          <CreditsClaim slug={event.slug} enabled={event.creditsEnabled} />
+        </div>
+
+        {showLinks ? (
+          <section className={`${styles.block} ${styles.spanFull}`} id="links">
+            <h2 className={styles.heading}>{t.usefulLinks}</h2>
+            <div className={styles.actions}>
+              {event.whatsappUrl ? (
+                <Button
+                  href={event.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="secondary"
+                >
+                  {t.eventWhatsapp}
+                </Button>
+              ) : null}
+              {event.communityWhatsappUrl ? (
+                <Button
+                  href={event.communityWhatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="secondary"
+                >
+                  {t.communityWhatsapp}
+                </Button>
+              ) : null}
+              {accountUrl ? (
+                <Button
+                  href={accountUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="secondary"
+                >
+                  {t.createGrokAccount}
+                </Button>
+              ) : null}
+              {event.venue.mapsUrl ? (
                 <Button
                   href={event.venue.mapsUrl}
                   target="_blank"
@@ -274,99 +312,19 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                 >
                   {t.openMaps}
                 </Button>
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        {event.whatsappUrl || event.communityWhatsappUrl ? (
-          <section className={styles.block} id="whatsapp">
-            <h2 className={styles.heading}>{t.whatsapp}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionLead}>{t.whatsappLead}</p>
-              <div className={styles.whatsappGroups}>
-                {event.whatsappUrl ? (
-                  <div className={styles.whatsappGroup}>
-                    <strong>{t.whatsappEventLabel}</strong>
-                    <p className={styles.noteMuted}>{t.whatsappEventHint}</p>
-                    <Button
-                      href={event.whatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      variant="secondary"
-                    >
-                      {t.joinEventGroup}
-                    </Button>
-                  </div>
-                ) : null}
-                {event.communityWhatsappUrl ? (
-                  <div className={styles.whatsappGroup}>
-                    <strong>{t.whatsappCommunityLabel}</strong>
-                    <p className={styles.noteMuted}>{t.whatsappCommunityHint}</p>
-                    <Button
-                      href={event.communityWhatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      variant="secondary"
-                    >
-                      {t.joinCommunityGroup}
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
+              ) : null}
             </div>
           </section>
         ) : null}
 
-        {event.privacy ? (
-          <section className={styles.block} id="privacidad">
-            <h2 className={styles.heading}>{t.privacyPhotos}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{event.privacy}</p>
-            </div>
-          </section>
-        ) : null}
+        <div className={`${styles.close} ${styles.spanFull}`}>
+          {event.acknowledgment ? (
+            <p className={styles.thanks}>{event.acknowledgment}</p>
+          ) : null}
 
-        {event.acknowledgment ? (
-          <section className={styles.block} id="importante">
-            <h2 className={styles.heading}>{t.acknowledgment}</h2>
-            <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{event.acknowledgment}</p>
-            </div>
-          </section>
-        ) : null}
-
-        <section className={styles.block} id="materiales">
-          <h2 className={styles.heading}>{t.materials}</h2>
-          <div className={styles.moduleBody}>
-            {event.materials.length > 0 ? (
-              <ul className={styles.materials}>
-                {event.materials.map((material) => (
-                  <li key={material.url}>
-                    <a
-                      href={material.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={styles.materialLink}
-                    >
-                      <span>{material.label}</span>
-                      <span className={styles.materialKind}>
-                        {material.kind === "file" ? t.file : t.link}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.noteMuted}>{t.noMaterials}</p>
-            )}
-          </div>
-        </section>
-
-        {event.faq && event.faq.length > 0 ? (
-          <section className={`${styles.block} ${styles.spanFull}`} id="faq">
-            <h2 className={styles.heading}>{t.faq}</h2>
-            <div className={styles.moduleBody}>
+          {event.faq && event.faq.length > 0 ? (
+            <section className={styles.block} id="faq">
+              <h2 className={styles.heading}>{t.faq}</h2>
               <div className={styles.faq}>
                 {event.faq.map((item) => (
                   <details key={item.question} className={styles.faqItem}>
@@ -375,9 +333,16 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                   </details>
                 ))}
               </div>
-            </div>
-          </section>
-        ) : null}
+            </section>
+          ) : null}
+
+          {event.contactEmail ? (
+            <p className={styles.finePrint}>
+              {t.contactLabel}{" "}
+              <a href={`mailto:${event.contactEmail}`}>{event.contactEmail}</a>
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <p className={`${styles.shell} ${styles.stageDisclaimer}`}>

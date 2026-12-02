@@ -62,7 +62,7 @@
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 50%;
-  background: var(--accent);
+  background: rgba(255, 255, 255, 0.72);
   flex: 0 0 auto;
 }
 
