@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimitAsync, getCreditsLinks, recordAttempt } from "@/lib/events/credits";
 import { getEventBySlug } from "@/lib/events/load";
+import { canonicalEventSlug } from "@/lib/events/slug-aliases";
 import {
   NOT_ON_LIST_MESSAGE,
   isValidEmail,
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const slug = rawSlug.trim();
+  const slug = canonicalEventSlug(rawSlug.trim());
   if (!slug || !rawEmail.trim()) {
     return jsonResponse(
       { ok: false, error: "Falta el correo o el evento." },

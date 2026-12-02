@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
 import { getCreditsLinks } from "./credits.ts";
+import { canonicalEventSlug } from "./slug-aliases.ts";
 import { verifyAttendee } from "./luma-going.ts";
 
 const NOT_FOUND =
@@ -205,5 +206,47 @@ test("getCreditsLinks usa el slug del evento y no un slug fijo", () => {
     else process.env[existingKey] = previousExisting;
     if (previousNew === undefined) delete process.env[newKey];
     else process.env[newKey] = previousNew;
+  }
+});
+
+test("el meetup lee sus links y, si faltan, usa el alias grok-bot-101", () => {
+  const keys = [
+    "CREDITS_GROK_BOT_MEETUP_SAN_JOSE_LINK_EXISTING",
+    "CREDITS_GROK_BOT_MEETUP_SAN_JOSE_LINK_NEW",
+    "CREDITS_GROK_BOT_101_LINK_EXISTING",
+    "CREDITS_GROK_BOT_101_LINK_NEW",
+  ] as const;
+  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+
+  for (const key of keys) delete process.env[key];
+  process.env.CREDITS_GROK_BOT_101_LINK_EXISTING = "https://credits.example/old-existing";
+  process.env.CREDITS_GROK_BOT_101_LINK_NEW = "https://credits.example/old-new";
+
+  const legacyLinks = {
+    existing: "https://credits.example/old-existing",
+    new: "https://credits.example/old-new",
+  };
+
+  try {
+    assert.equal(canonicalEventSlug("grok-bot-101"), "grok-bot-meetup-san-jose");
+    assert.deepEqual(getCreditsLinks("grok-bot-meetup-san-jose"), legacyLinks);
+    assert.deepEqual(getCreditsLinks("grok-bot-101"), legacyLinks);
+
+    process.env.CREDITS_GROK_BOT_MEETUP_SAN_JOSE_LINK_EXISTING =
+      "https://credits.example/meetup-existing";
+    process.env.CREDITS_GROK_BOT_MEETUP_SAN_JOSE_LINK_NEW =
+      "https://credits.example/meetup-new";
+
+    const meetupLinks = {
+      existing: "https://credits.example/meetup-existing",
+      new: "https://credits.example/meetup-new",
+    };
+    assert.deepEqual(getCreditsLinks("grok-bot-meetup-san-jose"), meetupLinks);
+    assert.deepEqual(getCreditsLinks("grok-bot-101"), meetupLinks);
+  } finally {
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
   }
 });

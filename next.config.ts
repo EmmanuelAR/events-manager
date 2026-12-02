@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyEventRedirectPaths } from "./src/lib/events/slug-aliases";
 
 const securityHeaders = [
   {
@@ -50,6 +51,12 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
     ];
+  },
+  async redirects() {
+    return legacyEventRedirectPaths().map((redirect) => ({
+      ...redirect,
+      permanent: true,
+    }));
   },
 };
 

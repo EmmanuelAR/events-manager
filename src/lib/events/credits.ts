@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { canonicalEventSlug, legacySlugsFor } from "./slug-aliases.ts";
 import type { CreditsLinks } from "./types";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -115,6 +116,28 @@ function envKey(slug: string, suffix: string): string {
   return `CREDITS_${normalized}_${suffix}`;
 }
 
+/**
+ * El slug público puede cambiar sin renombrar variables en Vercel.
+ * Primero se lee CREDITS_<SLUG_ACTUAL>_*. Si falta, se prueban los
+ * slugs anteriores de ese mismo evento (por ejemplo grok-bot-101).
+ */
+function lookupCreditEnv(
+  slug: string,
+  suffix: string,
+): { key: string; value: string | undefined } {
+  const canonical = canonicalEventSlug(slug);
+  const keys = [canonical, ...legacySlugsFor(canonical)].map((candidate) =>
+    envKey(candidate, suffix),
+  );
+
+  for (const key of keys) {
+    const value = process.env[key];
+    if (value) return { key, value };
+  }
+
+  return { key: keys[0] ?? envKey(slug, suffix), value: undefined };
+}
+
 function safeEqual(a: string, b: string): boolean {
   const normalizedA = a.trim().toLowerCase().replace(/\s+/g, "");
   const normalizedB = b.trim().toLowerCase().replace(/\s+/g, "");
@@ -141,35 +164,30 @@ type CreditsConfig = {
 };
 
 export function getCreditsLinks(slug: string): CreditsLinks | null {
-  const existingKey = envKey(slug, "LINK_EXISTING");
-  const newKey = envKey(slug, "LINK_NEW");
-  const existing = process.env[existingKey];
-  const next = process.env[newKey];
+  const existing = lookupCreditEnv(slug, "LINK_EXISTING");
+  const next = lookupCreditEnv(slug, "LINK_NEW");
 
-  if (!existing || !next) {
+  if (!existing.value || !next.value) {
     return null;
   }
 
-  return { existing, new: next };
+  return { existing: existing.value, new: next.value };
 }
 
 function getCreditsConfig(slug: string): CreditsConfig | null {
-  const codeKey = envKey(slug, "CODE");
-  const existingKey = envKey(slug, "LINK_EXISTING");
-  const newKey = envKey(slug, "LINK_NEW");
-  const code = process.env[codeKey];
+  const code = lookupCreditEnv(slug, "CODE");
+  const existing = lookupCreditEnv(slug, "LINK_EXISTING");
+  const next = lookupCreditEnv(slug, "LINK_NEW");
   const links = getCreditsLinks(slug);
 
-  if (!code || !links) {
-    if (!code) console.error(`[credits] Missing env: ${codeKey}`);
-    if (!process.env[existingKey]) {
-      console.error(`[credits] Missing env: ${existingKey}`);
-    }
-    if (!process.env[newKey]) console.error(`[credits] Missing env: ${newKey}`);
+  if (!code.value || !links) {
+    if (!code.value) console.error(`[credits] Missing env: ${code.key}`);
+    if (!existing.value) console.error(`[credits] Missing env: ${existing.key}`);
+    if (!next.value) console.error(`[credits] Missing env: ${next.key}`);
     return null;
   }
 
-  return { code, links };
+  return { code: code.value, links };
 }
 
 type UnlockResult =

@@ -42,7 +42,7 @@ El script deja solo `approval_status` approved, normaliza el correo (`trim` + mi
 
 ## Agregar un evento
 
-1. Copiá `content/events/grok-bot-101.json` a un archivo nuevo, p. ej. `mi-evento.json`.
+1. Copiá `content/events/grok-bot-meetup-san-jose.json` a un archivo nuevo, p. ej. `mi-evento.json`.
 2. Cambiá `slug`, fechas, venue, cover, agenda, materiales, FAQ, etc.
 3. El estado `past`/`upcoming` se deriva automáticamente de la fecha del evento.
 4. Si el evento tiene créditos, agregá en `.env.local`:
@@ -53,7 +53,9 @@ CREDITS_<SLUG_EN_MAYUSCULAS>_LINK_EXISTING=...
 CREDITS_<SLUG_EN_MAYUSCULAS>_LINK_NEW=...
 ```
 
-Ejemplo: slug `grok-bot-101` → `CREDITS_GROK_BOT_101_CODE`.
+Ejemplo: slug `grok-bot-meetup-san-jose` → `CREDITS_GROK_BOT_MEETUP_SAN_JOSE_CODE`.
+
+El meetup de San José antes usaba el slug `grok-bot-101`. Si las variables nuevas no están definidas, el servidor lee `CREDITS_GROK_BOT_101_CODE`, `CREDITS_GROK_BOT_101_LINK_EXISTING` y `CREDITS_GROK_BOT_101_LINK_NEW`. Esas son las que están en Vercel. No hace falta renombrarlas ni copiar los valores al repositorio. Las rutas `/eventos/grok-bot-101` y `/eventos/grok-bot-101/bingo` (también con prefijo `/en`) redirigen con 308 a `/eventos/grok-bot-meetup-san-jose` y `/bingo`.
 
 5. Covers recomendados: `/public/assets/imagenes/luma-covers/`.
 

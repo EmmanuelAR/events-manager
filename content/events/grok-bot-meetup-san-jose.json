@@ -1,5 +1,5 @@
 {
-  "slug": "grok-bot-101",
+  "slug": "grok-bot-meetup-san-jose",
   "title": "Grok Bot Meetup San José",
   "subtitle": "Taller presencial y gratis para usar Grok Bot desde cero y armar tu CV y portafolio",
   "status": "upcoming",
@@ -14,7 +14,7 @@
     "address": "C. 37, San José, Dent, 11501, Costa Rica",
     "mapsUrl": "https://maps.google.com/?q=Centro+Cultural+Costarricense+Norteamericano+Dent"
   },
-  "cover": "/assets/imagenes/events/grok-bot-101-cover-dec5.png",
+  "cover": "/assets/imagenes/events/grok-bot-meetup-san-jose-cover-dec5.png",
   "coverAlt": "Portada del Grok Bot Meetup San José, sábado 5 de diciembre",
   "lumaUrl": "https://luma.com/emnhgsf3",
   "lumaEventId": "emnhgsf3",
