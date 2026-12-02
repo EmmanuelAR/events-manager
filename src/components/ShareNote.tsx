@@ -1,9 +1,7 @@
-"use client";
-
 import Image from "next/image";
 import { shareSocials } from "@/lib/ambassadors/social";
 import type { Ambassador } from "@/lib/ambassadors/types";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "./ShareNote.module.css";
 
 type Props = {
@@ -11,7 +9,6 @@ type Props = {
 };
 
 export function ShareNote({ ambassadors }: Props) {
-  const { t } = useLocale();
   const people = ambassadors
     .map((person) => ({
       ...person,

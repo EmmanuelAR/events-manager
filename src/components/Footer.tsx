@@ -1,11 +1,7 @@
-"use client";
-
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "./Footer.module.css";
 
 export function Footer() {
-  const { t } = useLocale();
-
   return (
     <footer className={styles.footer}>
       <div className={`site-shell ${styles.inner}`}>

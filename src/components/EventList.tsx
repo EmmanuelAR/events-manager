@@ -3,26 +3,22 @@
 import { useMemo, useState } from "react";
 import type { CommunityEvent } from "@/lib/events/types";
 import { formatDateLabel } from "@/lib/events/format";
-import { localizeEvent, type CommunityEventRecord } from "@/lib/i18n/localizeEvent";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import { EventRow } from "./EventRow";
 import styles from "./EventList.module.css";
 
 type Props = {
-  upcoming: CommunityEventRecord[];
-  past: CommunityEventRecord[];
+  upcoming: CommunityEvent[];
+  past: CommunityEvent[];
 };
 
 type Tab = "upcoming" | "past";
 
-function groupByDateLabel(
-  events: CommunityEvent[],
-  locale: "es" | "en",
-) {
+function groupByDateLabel(events: CommunityEvent[]) {
   const groups: { label: string; events: CommunityEvent[] }[] = [];
 
   for (const event of events) {
-    const label = formatDateLabel(event.startsAt, locale);
+    const label = formatDateLabel(event.startsAt);
     const last = groups[groups.length - 1];
     if (last && last.label === label) {
       last.events.push(event);
@@ -35,25 +31,12 @@ function groupByDateLabel(
 }
 
 export function EventList({ upcoming, past }: Props) {
-  const { locale, t } = useLocale();
   const [tab, setTab] = useState<Tab>(
     upcoming.length > 0 ? "upcoming" : "past",
   );
 
-  const localizedUpcoming = useMemo(
-    () => upcoming.map((event) => localizeEvent(event, locale)),
-    [upcoming, locale],
-  );
-  const localizedPast = useMemo(
-    () => past.map((event) => localizeEvent(event, locale)),
-    [past, locale],
-  );
-
-  const active = tab === "upcoming" ? localizedUpcoming : localizedPast;
-  const groups = useMemo(
-    () => groupByDateLabel(active, locale),
-    [active, locale],
-  );
+  const active = tab === "upcoming" ? upcoming : past;
+  const groups = useMemo(() => groupByDateLabel(active), [active]);
 
   return (
     <section className={styles.wrap}>

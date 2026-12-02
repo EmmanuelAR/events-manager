@@ -44,7 +44,7 @@ export type CommunityEvent = {
   summary: string;
   /** Quién puede asistir */
   whoCanAttend?: string;
-  /** Qué necesitas traer */
+  /** Qué necesitás traer */
   whatToBring?: string[];
   /** Nota de privacidad */
   privacy?: string;

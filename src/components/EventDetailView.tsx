@@ -9,12 +9,12 @@ import { LumaCheckoutButton } from "@/components/LumaCheckoutButton";
 import { ShareNote } from "@/components/ShareNote";
 import type { Ambassador } from "@/lib/ambassadors/types";
 import { formatEventDate, formatEventTimeRange, buildIcs } from "@/lib/events/format";
-import { localizeEvent, type CommunityEventRecord } from "@/lib/i18n/localizeEvent";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import type { CommunityEvent } from "@/lib/events/types";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "@/app/eventos/[slug]/page.module.css";
 
 type Props = {
-  event: CommunityEventRecord;
+  event: CommunityEvent;
   eventUrl: string;
   ambassadors: Ambassador[];
 };
@@ -46,8 +46,6 @@ function setPresentationQuery(active: boolean) {
 }
 
 export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
-  const { locale, t } = useLocale();
-  const localized = localizeEvent(event, locale);
   const presenting = useSyncExternalStore(
     subscribeToPresentation,
     presentationFromLocation,
@@ -75,12 +73,12 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
   }
 
   function handleDownloadIcs() {
-    const ics = buildIcs(localized);
+    const ics = buildIcs(event);
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${localized.slug}.ics`;
+    link.download = `${event.slug}.ics`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -96,8 +94,8 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
         <div className={styles.coverCol}>
           <div className={styles.coverWrap}>
             <Image
-              src={localized.cover}
-              alt={localized.coverAlt}
+              src={event.cover}
+              alt={event.coverAlt}
               width={640}
               height={640}
               className={styles.cover}
@@ -109,34 +107,30 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
         <div className={styles.infoCol}>
           <p className={styles.eyebrow}>
             <span>
-              {localized.status === "upcoming" ? t.upcomingEvent : t.pastEvent}
+              {event.status === "upcoming" ? t.upcomingEvent : t.pastEvent}
             </span>
             <span className={styles.communityLine}>{t.ambassadorsEyebrow}</span>
           </p>
-          <h1 className={styles.title}>{localized.title}</h1>
-          {localized.subtitle ? (
-            <p className={styles.subtitle}>{localized.subtitle}</p>
+          <h1 className={styles.title}>{event.title}</h1>
+          {event.subtitle ? (
+            <p className={styles.subtitle}>{event.subtitle}</p>
           ) : null}
 
           <ul className={styles.facts}>
             <li>
               <span className={styles.factLabel}>{t.date}</span>
               <span>
-                {formatEventDate(localized.startsAt, locale)}
+                {formatEventDate(event.startsAt)}
                 <br />
-                {formatEventTimeRange(
-                  localized.startsAt,
-                  localized.endsAt,
-                  locale,
-                )}
+                {formatEventTimeRange(event.startsAt, event.endsAt)}
               </span>
             </li>
             <li>
               <span className={styles.factLabel}>{t.place}</span>
               <span>
-                {localized.venue.name}
+                {event.venue.name}
                 <br />
-                <span className={styles.locationMuted}>{localized.venue.address}</span>
+                <span className={styles.locationMuted}>{event.venue.address}</span>
               </span>
             </li>
           </ul>
@@ -162,7 +156,7 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
       </div>
 
       <div className={`${styles.shell} ${styles.body}`}>
-        {localized.shareNote && ambassadors.length > 0 ? (
+        {event.shareNote && ambassadors.length > 0 ? (
           <div className={`${styles.spanFull} ${styles.shareNoteHost}`}>
             <ShareNote ambassadors={ambassadors} />
           </div>
@@ -171,24 +165,24 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
         <section className={`${styles.block} ${styles.spanFull}`} id="descripcion">
           <h2 className={styles.heading}>{t.summary}</h2>
           <div className={styles.moduleBody}>
-            <p className={styles.summaryText}>{localized.summary}</p>
+            <p className={styles.summaryText}>{event.summary}</p>
           </div>
         </section>
 
-        {localized.lumaUrl ? (
+        {event.lumaUrl ? (
           <section className={`${styles.module} ${styles.spanFull}`}>
             <h2 className={styles.registerTitle}>{t.registration}</h2>
             <div className={styles.moduleBody}>
               <p className={styles.registerCopy}>{t.registrationCopy}</p>
               <div className={styles.actions}>
-                {localized.lumaEventId ? (
+                {event.lumaEventId ? (
                   <LumaCheckoutButton
-                    eventId={localized.lumaEventId}
-                    eventUrl={localized.lumaUrl}
+                    eventId={event.lumaEventId}
+                    eventUrl={event.lumaUrl}
                   />
                 ) : (
                   <Button
-                    href={localized.lumaUrl}
+                    href={event.lumaUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -207,21 +201,21 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           </section>
         ) : null}
 
-        {localized.whoCanAttend ? (
+        {event.whoCanAttend ? (
           <section className={styles.block} id="quien-puede-asistir">
             <h2 className={styles.heading}>{t.whoCanAttend}</h2>
             <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{localized.whoCanAttend}</p>
+              <p className={styles.sectionText}>{event.whoCanAttend}</p>
             </div>
           </section>
         ) : null}
 
-        {localized.whatToBring && localized.whatToBring.length > 0 ? (
+        {event.whatToBring && event.whatToBring.length > 0 ? (
           <section className={styles.block} id="que-traer">
             <h2 className={styles.heading}>{t.whatToBring}</h2>
             <div className={styles.moduleBody}>
               <ul className={styles.bringList}>
-                {localized.whatToBring.map((item, index) => (
+                {event.whatToBring.map((item, index) => (
                   <li key={index}>{item}</li>
                 ))}
               </ul>
@@ -236,7 +230,7 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           <h2 className={styles.heading}>{t.agenda}</h2>
           <div className={styles.moduleBody}>
             <ol className={styles.agenda}>
-              {localized.agenda.map((item, index) => (
+              {event.agenda.map((item, index) => (
                 <li
                   key={`${item.time ?? index}-${item.title}`}
                   className={styles.agendaItem}
@@ -258,8 +252,8 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
 
         <div className={styles.spanFull}>
           <CreditsClaim
-            slug={localized.slug}
-            enabled={localized.creditsEnabled}
+            slug={event.slug}
+            enabled={event.creditsEnabled}
           />
         </div>
 
@@ -267,13 +261,13 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           <h2 className={styles.heading}>{t.howToGetThere}</h2>
           <div className={styles.moduleBody}>
             <p>
-              <strong>{localized.venue.name}</strong>
+              <strong>{event.venue.name}</strong>
             </p>
-            <p className={styles.locationMuted}>{localized.venue.address}</p>
-            {localized.venue.mapsUrl ? (
+            <p className={styles.locationMuted}>{event.venue.address}</p>
+            {event.venue.mapsUrl ? (
               <div className={styles.inlineActions}>
                 <Button
-                  href={localized.venue.mapsUrl}
+                  href={event.venue.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
                   variant="secondary"
@@ -285,18 +279,18 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           </div>
         </section>
 
-        {localized.whatsappUrl || localized.communityWhatsappUrl ? (
+        {event.whatsappUrl || event.communityWhatsappUrl ? (
           <section className={styles.block} id="whatsapp">
             <h2 className={styles.heading}>{t.whatsapp}</h2>
             <div className={styles.moduleBody}>
               <p className={styles.sectionLead}>{t.whatsappLead}</p>
               <div className={styles.whatsappGroups}>
-                {localized.whatsappUrl ? (
+                {event.whatsappUrl ? (
                   <div className={styles.whatsappGroup}>
                     <strong>{t.whatsappEventLabel}</strong>
                     <p className={styles.noteMuted}>{t.whatsappEventHint}</p>
                     <Button
-                      href={localized.whatsappUrl}
+                      href={event.whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
                       variant="secondary"
@@ -305,12 +299,12 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                     </Button>
                   </div>
                 ) : null}
-                {localized.communityWhatsappUrl ? (
+                {event.communityWhatsappUrl ? (
                   <div className={styles.whatsappGroup}>
                     <strong>{t.whatsappCommunityLabel}</strong>
                     <p className={styles.noteMuted}>{t.whatsappCommunityHint}</p>
                     <Button
-                      href={localized.communityWhatsappUrl}
+                      href={event.communityWhatsappUrl}
                       target="_blank"
                       rel="noreferrer"
                       variant="secondary"
@@ -324,20 +318,20 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           </section>
         ) : null}
 
-        {localized.privacy ? (
+        {event.privacy ? (
           <section className={styles.block} id="privacidad">
             <h2 className={styles.heading}>{t.privacyPhotos}</h2>
             <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{localized.privacy}</p>
+              <p className={styles.sectionText}>{event.privacy}</p>
             </div>
           </section>
         ) : null}
 
-        {localized.acknowledgment ? (
+        {event.acknowledgment ? (
           <section className={styles.block} id="importante">
             <h2 className={styles.heading}>{t.acknowledgment}</h2>
             <div className={styles.moduleBody}>
-              <p className={styles.sectionText}>{localized.acknowledgment}</p>
+              <p className={styles.sectionText}>{event.acknowledgment}</p>
             </div>
           </section>
         ) : null}
@@ -345,9 +339,9 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
         <section className={styles.block} id="materiales">
           <h2 className={styles.heading}>{t.materials}</h2>
           <div className={styles.moduleBody}>
-            {localized.materials.length > 0 ? (
+            {event.materials.length > 0 ? (
               <ul className={styles.materials}>
-                {localized.materials.map((material) => (
+                {event.materials.map((material) => (
                   <li key={material.url}>
                     <a
                       href={material.url}
@@ -369,12 +363,12 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           </div>
         </section>
 
-        {localized.faq && localized.faq.length > 0 ? (
+        {event.faq && event.faq.length > 0 ? (
           <section className={`${styles.block} ${styles.spanFull}`} id="faq">
             <h2 className={styles.heading}>{t.faq}</h2>
             <div className={styles.moduleBody}>
               <div className={styles.faq}>
-                {localized.faq.map((item) => (
+                {event.faq.map((item) => (
                   <details key={item.question} className={styles.faqItem}>
                     <summary>{item.question}</summary>
                     <p>{item.answer}</p>

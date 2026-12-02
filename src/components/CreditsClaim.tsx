@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import { Button } from "./Button";
 import styles from "./CreditsClaim.module.css";
 
@@ -34,7 +34,6 @@ function useMinWidth(query: string) {
 }
 
 export function CreditsClaim({ slug, enabled }: Props) {
-  const { t } = useLocale();
   const [step, setStep] = useState<Step>(1);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");

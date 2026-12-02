@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import "./globals.css";
 
 const SITE_URL =
@@ -55,13 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-CR">
+    <html lang="es">
       <body>
-        <LocaleProvider>
-          <Header />
-          <main className="site-main">{children}</main>
-          <Footer />
-        </LocaleProvider>
+        <Header />
+        <main className="site-main">{children}</main>
+        <Footer />
       </body>
     </html>
   );

@@ -1,7 +1,5 @@
-"use client";
-
 import { Button } from "@/components/Button";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "./CommunityStrip.module.css";
 
 type Props = {
@@ -9,8 +7,6 @@ type Props = {
 };
 
 export function CommunityStrip({ whatsappUrl }: Props) {
-  const { t } = useLocale();
-
   return (
     <section
       id="comunidad"
