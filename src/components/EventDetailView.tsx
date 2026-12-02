@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Button } from "@/components/Button";
 import { CreditsClaim } from "@/components/CreditsClaim";
+import { NetworkingBingo } from "@/components/NetworkingBingo";
 import { EventQr } from "@/components/EventQr";
 import { LumaCheckoutButton } from "@/components/LumaCheckoutButton";
 import { ShareNote } from "@/components/ShareNote";
@@ -268,6 +269,14 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
         <div className={styles.spanFull}>
           <CreditsClaim slug={event.slug} enabled={event.creditsEnabled} />
         </div>
+
+        {event.networkingBingo &&
+        event.networkingBingo.squares.length > 0 &&
+        !presenting ? (
+          <div className={`${styles.spanFull} ${styles.stageHide}`}>
+            <NetworkingBingo slug={event.slug} bingo={event.networkingBingo} />
+          </div>
+        ) : null}
 
         {showLinks ? (
           <section className={`${styles.block} ${styles.spanFull}`} id="links">

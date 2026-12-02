@@ -71,5 +71,42 @@
     }
   ],
   "creditsEnabled": true,
-  "shareNote": true
+  "shareNote": true,
+  "networkingBingo": {
+    "title": "Bingo de Networking",
+    "rule": "Buscá a una persona que cumpla cada casilla y anotá su nombre. Cada nombre se usa una sola vez. Gana quien complete la cartilla primero.",
+    "squares": [
+      { "prompt": "Nació fuera de Costa Rica" },
+      { "prompt": "Habla más de 3 idiomas" },
+      { "prompt": "Cumple años en diciembre" },
+      { "prompt": "Es zurdo/a" },
+      { "prompt": "Tiene una mascota que no es perro ni gato" },
+      {
+        "prompt": "Tiene un emprendimiento o negocio propio (¿cuál?)",
+        "detailLabel": "¿Cuál?"
+      },
+      { "prompt": "Ha corrido una media maratón (21k o más)" },
+      { "prompt": "Tiene un gemelo o mellizo" },
+      {
+        "prompt": "Toca un instrumento que no sea guitarra ni piano (¿cuál?)",
+        "detailLabel": "¿Cuál?"
+      },
+      { "prompt": "Ha ganado una hackathon o competencia de tecnología" },
+      { "prompt": "Sabe resolver un cubo Rubik completo" },
+      {
+        "prompt": "Practica un arte marcial o deporte poco común (¿cuál?)",
+        "detailLabel": "¿Cuál?"
+      },
+      { "prompt": "Ha saltado en paracaídas, bungee o parapente" },
+      { "prompt": "Es vegetariano/a o vegano/a" },
+      {
+        "prompt": "Tiene una colección rara (¿de qué?)",
+        "detailLabel": "¿De qué?"
+      },
+      {
+        "prompt": "Ha conocido en persona a alguien famoso (¿a quién?)",
+        "detailLabel": "¿A quién?"
+      }
+    ]
+  }
 }
