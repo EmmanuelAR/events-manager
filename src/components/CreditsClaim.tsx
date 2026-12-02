@@ -1,13 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { t } from "@/lib/i18n/dictionary";
+import {
+  backClearsLinks,
+  claimNavReducer,
+  creditLinkKind,
+  initialClaimNav,
+  type ClaimNavAction,
+} from "@/lib/events/credits-claim-flow";
 import { Button } from "./Button";
 import styles from "./CreditsClaim.module.css";
-
-type Step = 1 | 2 | 3 | 4;
-type AccountPath = "new" | "free" | "paid";
 
 type Props = {
   slug: string;
@@ -56,6 +60,36 @@ function AttemptError({
   );
 }
 
+function UnifyLink() {
+  return (
+    <a
+      className={styles.inlineLink}
+      href={UNIFY_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t.unifyHostLabel}
+    </a>
+  );
+}
+
+function ChoiceButton({
+  title,
+  description,
+  onClick,
+}: {
+  title: string;
+  description?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" className={styles.choiceCard} onClick={onClick}>
+      <span className={styles.cardTitle}>{title}</span>
+      {description ? <span className={styles.cardDesc}>{description}</span> : null}
+    </button>
+  );
+}
+
 function Troubleshooting() {
   return (
     <aside className={styles.troubleshoot} aria-label={t.troubleshootTitle}>
@@ -84,13 +118,12 @@ function Troubleshooting() {
 }
 
 export function CreditsClaim({ slug, enabled }: Props) {
-  const [step, setStep] = useState<Step>(1);
+  const [flow, dispatch] = useReducer(claimNavReducer, initialClaimNav);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [links, setLinks] = useState<Links | null>(null);
-  const [audience, setAudience] = useState<AccountPath | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -102,12 +135,10 @@ export function CreditsClaim({ slug, enabled }: Props) {
   const qrVisible = showQr || isWide;
   const blocked = retryAfter !== null && retryAfter > 0;
 
+  const step = flow.step;
+  const audience = flow.path;
   const activeLink =
-    links && audience
-      ? audience === "paid"
-        ? links.existing
-        : links.new
-      : "";
+    links && audience ? links[creditLinkKind(audience)] : "";
 
   useEffect(() => {
     if (!activeLink || !qrVisible) {
@@ -152,11 +183,32 @@ export function CreditsClaim({ slug, enabled }: Props) {
 
   const clearRedeem = useCallback(() => {
     setLinks(null);
-    setAudience(null);
     setShowQr(false);
     setQrDataUrl("");
     setCopied(false);
+    dispatch({ type: "reset-unlock" });
   }, []);
+
+  const choose = useCallback(
+    (type: ClaimNavAction["type"]) => {
+      if (!links) return;
+      setError("");
+      setShowQr(false);
+      setQrDataUrl("");
+      setCopied(false);
+      dispatch({ type });
+    },
+    [links],
+  );
+
+  const switchToNew = useCallback(() => {
+    if (!links || audience !== "paid") return;
+    setError("");
+    setShowQr(false);
+    setQrDataUrl("");
+    setCopied(false);
+    dispatch({ type: "switch-to-new" });
+  }, [audience, links]);
 
   const handleCopy = useCallback(async () => {
     if (!activeLink) return;
@@ -219,7 +271,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
         return;
       }
 
-      setStep(2);
+      dispatch({ type: "verified-email" });
     } catch {
       setError(t.validateError);
     } finally {
@@ -269,7 +321,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
       }
 
       setLinks({ existing: data.links.existing, new: data.links.new });
-      setStep(3);
+      dispatch({ type: "unlocked" });
     } catch {
       setError(t.validateError);
     } finally {
@@ -277,29 +329,19 @@ export function CreditsClaim({ slug, enabled }: Props) {
     }
   }
 
-  function chooseAccount(next: AccountPath) {
-    if (!links) return;
-    setAudience(next);
-    setShowQr(false);
-    setQrDataUrl("");
-    setError("");
-    setStep(4);
-  }
-
   function goBack() {
     setError("");
-    if (step === 4) {
-      setAudience(null);
+    if (backClearsLinks(flow)) {
+      setLinks(null);
       setShowQr(false);
       setQrDataUrl("");
       setCopied(false);
-      setStep(3);
-      return;
+    } else if (step === 4) {
+      setShowQr(false);
+      setQrDataUrl("");
+      setCopied(false);
     }
-
-    clearRedeem();
-    if (step === 3) setStep(2);
-    else if (step === 2) setStep(1);
+    dispatch({ type: "back" });
   }
 
   const totalSteps = 4;
@@ -390,37 +432,51 @@ export function CreditsClaim({ slug, enabled }: Props) {
         </form>
       )}
 
-      {step === 3 && links && (
+      {step === 3 && links && flow.choiceScreen === "main" && (
         <div className={styles.stepContent}>
-          <p className={styles.choiceTitle}>{t.chooseAccountType}</p>
-          <div className={styles.cardGrid}>
-            <button
-              type="button"
-              className={styles.choiceCard}
-              onClick={() => chooseAccount("new")}
-            >
-              <span className={styles.cardTitle}>{t.accountNewTitle}</span>
-              <span className={styles.cardDesc}>{t.accountNewDesc}</span>
-            </button>
-            <button
-              type="button"
-              className={styles.choiceCard}
-              onClick={() => chooseAccount("free")}
-            >
-              <span className={styles.cardTitle}>{t.accountFreeTitle}</span>
-              <span className={styles.cardDesc}>{t.accountFreeDesc}</span>
-            </button>
-            <button
-              type="button"
-              className={styles.choiceCard}
-              onClick={() => chooseAccount("paid")}
-            >
-              <span className={styles.cardTitle}>{t.accountPaidTitle}</span>
-              <span className={styles.cardDesc}>{t.accountPaidDesc}</span>
-            </button>
+          <p className={styles.choiceTitle} id="credits-choice-title">
+            {t.chooseAccountType}
+          </p>
+          <div className={styles.cardGrid} role="group" aria-labelledby="credits-choice-title">
+            <ChoiceButton
+              title={t.accountNewTitle}
+              description={t.accountNewDesc}
+              onClick={() => choose("choose-new")}
+            />
+            <ChoiceButton
+              title={t.accountFreeTitle}
+              description={t.accountFreeDesc}
+              onClick={() => choose("choose-free")}
+            />
+            <ChoiceButton
+              title={t.accountPaidTitle}
+              description={t.accountPaidDesc}
+              onClick={() => choose("choose-paid")}
+            />
           </div>
           <Button type="button" variant="ghost" onClick={goBack}>
             {t.backToCode}
+          </Button>
+        </div>
+      )}
+
+      {step === 3 && links && flow.choiceScreen === "free-date" && (
+        <div className={styles.stepContent}>
+          <p className={styles.choiceTitle} id="credits-date-title">
+            {t.freeDateTitle}
+          </p>
+          <div className={styles.cardGridTwo} role="group" aria-labelledby="credits-date-title">
+            <ChoiceButton
+              title={t.freeDateNoTitle}
+              onClick={() => choose("free-no")}
+            />
+            <ChoiceButton
+              title={t.freeDateYesTitle}
+              onClick={() => choose("free-yes")}
+            />
+          </div>
+          <Button type="button" variant="ghost" onClick={goBack}>
+            {t.backToOptions}
           </Button>
         </div>
       )}
@@ -438,26 +494,30 @@ export function CreditsClaim({ slug, enabled }: Props) {
                 <li>{t.newUserStep3}</li>
               </ol>
               <p className={styles.note}>{t.newUserNote}</p>
-              <p className={styles.requirement}>{t.linkForGrok}</p>
             </div>
           ) : null}
 
-          {audience === "free" ? (
+          {audience === "free-unsure" ? (
             <div className={styles.instructions}>
-              <h3 className={styles.instructionsTitle}>{t.unifyFirstTitle}</h3>
-              <p className={styles.requirement}>{t.unifyFirstBody}</p>
-              <div className={styles.legacyActions}>
-                <Button
-                  href={UNIFY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                >
-                  {t.unifyLink}
-                </Button>
-              </div>
-              <p className={styles.requirement}>{t.unifyThen}</p>
-              <p className={styles.requirement}>{t.linkForGrok}</p>
+              <h3 className={styles.instructionsTitle}>{t.newUserTitle}</h3>
+              <p className={styles.value}>{t.newUserValue}</p>
+              <p className={styles.requirement}>{t.freeUnsureLead}</p>
+            </div>
+          ) : null}
+
+          {audience === "free-before" ? (
+            <div className={styles.instructions}>
+              <h3 className={styles.instructionsTitle}>{t.beforeClaimTitle}</h3>
+              <p className={styles.value}>{t.newUserValue}</p>
+              <ol className={styles.steps}>
+                <li>
+                  {t.unifyStepLead} <UnifyLink />.
+                </li>
+                <li>
+                  {t.claimFreeMonthStep}
+                  <span className={styles.stepHint}>{t.claimFreeMonthHint}</span>
+                </li>
+              </ol>
             </div>
           ) : null}
 
@@ -466,12 +526,22 @@ export function CreditsClaim({ slug, enabled }: Props) {
               <h3 className={styles.instructionsTitle}>{t.existingUserTitle}</h3>
               <p className={styles.value}>{t.existingUserValue}</p>
               <p className={styles.requirement}>{t.existingUserNote}</p>
-              <ol className={styles.steps}>
-                <li>{t.existingUserStep1}</li>
-                <li>{t.existingUserStep2}</li>
-                <li>{t.existingUserStep3}</li>
-              </ol>
-              <p className={styles.requirement}>{t.linkForCursor}</p>
+              <p className={styles.requirement}>{t.existingUserLead}</p>
+            </div>
+          ) : null}
+
+          {audience === "free-unsure" ? (
+            <p className={styles.discreetNote}>
+              {t.unifyIfAsked} <UnifyLink />.
+            </p>
+          ) : null}
+
+          {audience === "paid" ? (
+            <div className={styles.discreetActions}>
+              <p className={styles.discreetNote}>{t.paidLateNote}</p>
+              <button type="button" className={styles.switchLink} onClick={switchToNew}>
+                {t.switchToNewLink}
+              </button>
             </div>
           ) : null}
 
@@ -482,7 +552,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
               rel="noopener noreferrer"
               className={styles.primaryAction}
             >
-              {t.goToLink}
+              {audience === "paid" ? t.goToLink : t.claimFreeMonthStep}
             </Button>
             <Button type="button" variant="secondary" onClick={handleCopy}>
               {copied ? t.linkCopied : t.copyLink}
@@ -529,7 +599,9 @@ export function CreditsClaim({ slug, enabled }: Props) {
           <Troubleshooting />
 
           <Button type="button" variant="ghost" onClick={goBack}>
-            {t.backToChoice}
+            {audience === "free-unsure" || audience === "free-before"
+              ? t.backToDate
+              : t.backToChoice}
           </Button>
         </div>
       )}

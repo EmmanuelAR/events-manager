@@ -148,6 +148,17 @@
   }
 }
 
+.cardGridTwo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 720px) {
+  .cardGridTwo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .choiceCard {
   display: flex;
   flex-direction: column;
@@ -282,37 +293,46 @@
   margin: 0;
 }
 
-/* Legacy notice */
-.legacyNotice {
-  margin-top: 0.75rem;
-  padding: 0.85rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius-sm);
+.stepHint {
+  display: block;
+  margin-top: 0.15rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.86rem;
+}
+
+.discreetActions {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  align-items: flex-start;
+  gap: 0.2rem;
 }
 
-.legacyTitle {
-  font-weight: 600;
-  font-size: 0.92rem;
+.switchLink {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
   color: #ffffff;
-  margin: 0;
+  font: inherit;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
 }
 
-.legacyText {
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.88);
-  line-height: 1.5;
-  margin: 0;
+.switchLink:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: 0.2rem;
 }
 
-.legacyActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
+.discreetNote {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .troubleshoot {
@@ -481,11 +501,6 @@
 
   .linkActions :global(a),
   .linkActions :global(button) {
-    width: 100%;
-  }
-
-  .legacyActions :global(a),
-  .legacyActions :global(button) {
     width: 100%;
   }
 }

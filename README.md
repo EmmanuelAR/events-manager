@@ -34,8 +34,8 @@ Son 4 pasos. Los links no van en el HTML ni en el bundle, y ningún endpoint los
 
 1. **Correo de Luma.** `POST /api/verify-attendee` compara el correo (`trim` + minúsculas) con la lista Going. Si está, responde `{ ok: true }` y **no** incluye links.
 2. **Código de acceso.** `POST /api/credits/unlock` vuelve a comprobar que el correo siga en Going **y** que el código coincida con `CREDITS_<SLUG>_CODE` (si no existe, usa `CREDITS_GROK_BOT_101_CODE`, con `timingSafeEqual`). Solo si los dos pasan responde `{ ok: true, links: { existing, new } }`.
-3. **Tipo de cuenta.** Tres caminos, con las mismas dos variables: cuenta nueva o de después del 12 de oct usa `LINK_NEW` (grok.com); cuenta gratis anterior sin unificar pasa primero por `https://cursor.com/unify` y después usa `LINK_NEW`; cuenta paga anterior, o ya unificada paga, usa `LINK_EXISTING` (cursor.com).
-4. **Link y QR.** Muestra el link que corresponde, el QR y un recordatorio corto. Si la persona vuelve al código o al correo, la pantalla suelta los links.
+3. **Tipo de cuenta.** La primera pantalla pregunta cómo está hoy, sin fechas ni URLs. «No tengo cuenta» va a `LINK_NEW`. «Tengo cuenta gratis» pregunta si la cuenta es de antes del 12 de octubre: «No / No estoy seguro» usa `LINK_NEW` (con una nota a `https://cursor.com/unify` por si pide unificar); «Sí, antes del 12 de oct» muestra unificar en `https://cursor.com/unify` y después `LINK_NEW`. «Ya pago un plan» usa `LINK_EXISTING`.
+4. **Link y QR.** Muestra el link que corresponde, el QR y el recordatorio de siempre. Volver desde la pregunta de fecha regresa a las 3 opciones y conserva el código y los links. Si la persona vuelve al código o al correo, la pantalla suelta los links.
 
 `Cache-Control: no-store` y el rate limit por IP se mantienen. Sin la lista, sin el código o sin los dos links, la respuesta es fail-closed.
 
