@@ -23,8 +23,8 @@
 }
 
 .lead {
-  color: var(--text-dim);
-  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.95rem;
   line-height: 1.5;
   margin: 0;
 }
@@ -38,9 +38,9 @@
 
 .progressTrack {
   width: 100%;
-  height: 4px;
-  background: var(--border);
-  border-radius: 2px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
   overflow: hidden;
 }
 
@@ -52,8 +52,8 @@
 }
 
 .progressLabel {
-  font-size: 0.8rem;
-  color: var(--text-dim);
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.82);
   margin: 0;
 }
 
@@ -72,8 +72,8 @@
 }
 
 .hint {
-  color: var(--text-dim);
-  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.88rem;
   margin: 0;
 }
 
@@ -81,16 +81,32 @@
   width: 100%;
   min-height: 2.85rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid rgba(255, 255, 255, 0.46);
   border-radius: var(--radius-sm);
   background: #0a0a0a;
-  color: var(--text);
+  color: #ffffff;
+  caret-color: #ffffff;
   font-size: 1rem;
 }
 
+.input::placeholder {
+  color: rgba(255, 255, 255, 0.68);
+}
+
 .input:focus {
-  outline: none;
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: #ffffff;
+}
+
+.input:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-color: #ffffff;
+}
+
+.input:-webkit-autofill {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  box-shadow: 0 0 0 1000px #0a0a0a inset;
 }
 
 .input:disabled {
@@ -99,11 +115,12 @@
 }
 
 .error {
-  color: var(--accent-pink);
-  font-size: 0.88rem;
+  color: #ffd6ea;
+  font-size: 0.92rem;
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  background: rgba(255, 48, 155, 0.1);
+  padding: 0.65rem 0.8rem;
+  background: #3d1024;
+  border: 1px solid #ff6eb4;
   border-radius: var(--radius-sm);
 }
 
@@ -113,9 +130,11 @@
 
 /* Step 2: Choice cards */
 .choiceTitle {
-  font-weight: 500;
-  font-size: 1rem;
+  font-weight: 600;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
   margin: 0;
+  color: #ffffff;
 }
 
 .cardGrid {
@@ -132,37 +151,82 @@
 .choiceCard {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem 1.1rem;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
+  gap: 0.4rem;
+  padding: 1.05rem 1.15rem;
+  background: #f7f7f7;
+  color: #141414;
+  border: 2px solid #141414;
   border-radius: var(--radius-md);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
-.choiceCard:hover,
-.choiceCard:focus {
-  border-color: var(--text-dim);
-  background: var(--surface);
+.choiceCard:hover {
+  background: #ffffff;
+  border-color: #000000;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
 }
 
-.choiceCard:focus {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+.choiceCard:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  border-color: #000000;
+}
+
+.choiceCard:active {
+  background: #141414;
+  color: #ffffff;
+  border-color: #ffffff;
+  box-shadow: none;
 }
 
 .cardTitle {
   font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--text);
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+  color: #141414;
 }
 
 .cardDesc {
-  font-size: 0.85rem;
-  color: var(--text-dim);
+  font-size: 0.92rem;
+  color: #2c2c2c;
   line-height: 1.45;
+}
+
+.choiceCard:active .cardTitle {
+  color: #ffffff;
+}
+
+.choiceCard:active .cardDesc {
+  color: #e7e7e7;
+}
+
+@media (forced-colors: active) {
+  .choiceCard {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
+
+  .cardTitle,
+  .cardDesc {
+    color: ButtonText;
+  }
+
+  .choiceCard:active,
+  .choiceCard:active .cardTitle,
+  .choiceCard:active .cardDesc {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
 }
 
 /* Step 3: Instructions */
@@ -171,27 +235,29 @@
   flex-direction: column;
   gap: 0.6rem;
   padding: 1rem;
-  background: var(--surface-soft);
+  background: #101010;
+  color: #f5f5f5;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .instructionsTitle {
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 1.05rem;
   margin: 0;
+  color: #ffffff;
 }
 
 .value {
-  font-weight: 500;
-  font-size: 0.95rem;
-  color: var(--accent-green, #00c972);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--accent-green, #00d97a);
   margin: 0;
 }
 
 .requirement {
-  font-size: 0.88rem;
-  color: var(--text-dim);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.86);
   margin: 0;
 }
 
@@ -204,13 +270,14 @@
 }
 
 .steps li {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   line-height: 1.5;
+  color: #f3f3f3;
 }
 
 .note {
-  font-size: 0.85rem;
-  color: var(--text-dim);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.86);
   font-style: italic;
   margin: 0;
 }
@@ -229,14 +296,14 @@
 
 .legacyTitle {
   font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--accent-orange, #ff9800);
+  font-size: 0.92rem;
+  color: #ffbf5c;
   margin: 0;
 }
 
 .legacyText {
-  font-size: 0.85rem;
-  color: var(--text-dim);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.88);
   line-height: 1.5;
   margin: 0;
 }
@@ -276,17 +343,23 @@
 .qrToggle {
   background: none;
   border: none;
-  color: var(--text-dim);
-  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.9rem;
   cursor: pointer;
   padding: 0.4rem 0.6rem;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 
 .qrToggle:hover,
-.qrToggle:focus {
-  color: var(--text);
+.qrToggle:focus-visible {
+  color: #ffffff;
+}
+
+.qrToggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: 0.35rem;
 }
 
 .qrContainer {
@@ -304,8 +377,8 @@
 }
 
 .muted {
-  color: var(--text-dim);
-  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.9rem;
 }
 
 /* Desktop: show QR by default */
@@ -338,8 +411,8 @@
 }
 
 .footer p {
-  font-size: 0.8rem;
-  color: var(--text-dim);
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.76);
   margin: 0;
   line-height: 1.45;
 }

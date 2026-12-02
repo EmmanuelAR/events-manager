@@ -129,6 +129,11 @@ h3 {
   color: var(--text-dim);
 }
 
+body:has([data-presentation="true"]) header,
+body:has([data-presentation="true"]) footer {
+  display: none;
+}
+
 .atmosphere {
   position: relative;
   isolation: isolate;
