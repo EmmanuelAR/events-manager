@@ -4,7 +4,6 @@ import { useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Button } from "@/components/Button";
 import { CreditsClaim } from "@/components/CreditsClaim";
-import { NetworkingBingo } from "@/components/NetworkingBingo";
 import { EventQr } from "@/components/EventQr";
 import { LumaCheckoutButton } from "@/components/LumaCheckoutButton";
 import { ShareNote } from "@/components/ShareNote";
@@ -274,7 +273,18 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
         event.networkingBingo.squares.length > 0 &&
         !presenting ? (
           <div className={`${styles.spanFull} ${styles.stageHide}`}>
-            <NetworkingBingo slug={event.slug} bingo={event.networkingBingo} />
+            <section className={styles.block} id="bingo-de-networking" data-bingo-card="true">
+              <h2 className={styles.heading}>{event.networkingBingo.title}</h2>
+              <p className={styles.sectionLead}>
+                {event.networkingBingo.teaser ??
+                  "Jugá desde el celular durante el café y networking"}
+              </p>
+              <div className={styles.actions}>
+                <Button href={`/eventos/${event.slug}/bingo`}>
+                  Abrir Bingo de Networking
+                </Button>
+              </div>
+            </section>
           </div>
         ) : null}
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import type {
   NetworkingBingo as NetworkingBingoContent,
   NetworkingBingoSquare,
@@ -9,6 +10,7 @@ import type {
 import styles from "./NetworkingBingo.module.css";
 
 type CellEntry = {
+  id: string;
   name: string;
   detail: string;
 };
@@ -16,7 +18,11 @@ type CellEntry = {
 type Props = {
   slug: string;
   bingo: NetworkingBingoContent;
+  backHref: string;
 };
+
+const CARD_SIZE = 16;
+const STORAGE_VERSION = 2;
 
 const STORAGE_PREFIX = "events-manager:networking-bingo:";
 const DUPLICATE_NAME_NOTICE =
@@ -29,7 +35,6 @@ const WIN_COPY = "Mostrale esta pantalla a un Build Ambassador.";
 const listeners = new Set<() => void>();
 const memory = new Map<string, CellEntry[]>();
 const memoryRaw = new Map<string, string>();
-const emptyBoards = new Map<string, CellEntry[]>();
 
 let audioContext: AudioContext | null = null;
 
@@ -37,69 +42,93 @@ function storageKey(slug: string) {
   return `${STORAGE_PREFIX}${slug}`;
 }
 
-function boardId(slug: string, size: number) {
-  return `${slug}:${size}`;
+function cacheId(slug: string, squares: NetworkingBingoSquare[]) {
+  return `${slug}:${squares.map((square) => square.id).join("|")}`;
 }
 
-function blankCells(size: number): CellEntry[] {
-  return Array.from({ length: size }, () => ({ name: "", detail: "" }));
+function uniqueBank(squares: NetworkingBingoSquare[]) {
+  const seen = new Set<string>();
+  const bank: NetworkingBingoSquare[] = [];
+  for (const square of squares) {
+    if (!square.id || seen.has(square.id)) continue;
+    seen.add(square.id);
+    bank.push(square);
+  }
+  return bank;
 }
 
-function emptyBoard(slug: string, size: number): CellEntry[] {
-  const id = boardId(slug, size);
-  const existing = emptyBoards.get(id);
-  if (existing) return existing;
-  const cells = blankCells(size);
-  emptyBoards.set(id, cells);
-  return cells;
+function cardSize(squares: NetworkingBingoSquare[]) {
+  return Math.min(CARD_SIZE, squares.length);
 }
 
-function parseCells(raw: string, size: number): CellEntry[] {
-  const cells = blankCells(size);
-  if (!raw) return cells;
+function isUsableBoard(cells: CellEntry[], squares: NetworkingBingoSquare[]) {
+  const size = cardSize(squares);
+  if (cells.length !== size) return false;
+  const known = new Set(squares.map((square) => square.id));
+  const seen = new Set<string>();
+  for (const cell of cells) {
+    if (!known.has(cell.id) || seen.has(cell.id)) return false;
+    if (typeof cell.name !== "string" || typeof cell.detail !== "string") return false;
+    seen.add(cell.id);
+  }
+  return true;
+}
+
+function dealBoard(squares: NetworkingBingoSquare[]): CellEntry[] {
+  const pool = squares.slice();
+  for (let index = pool.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    const current = pool[index];
+    const swap = pool[swapIndex];
+    if (!current || !swap) continue;
+    pool[index] = swap;
+    pool[swapIndex] = current;
+  }
+
+  return pool.slice(0, cardSize(squares)).map((square) => ({
+    id: square.id,
+    name: "",
+    detail: "",
+  }));
+}
+
+function parseStored(raw: string, squares: NetworkingBingoSquare[]): CellEntry[] | null {
+  if (!raw) return null;
 
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return cells;
+    // El preview anterior guardaba un arreglo pelado. Se descarta y se reparte de nuevo.
+    if (Array.isArray(parsed) || !parsed || typeof parsed !== "object") return null;
 
-    for (let index = 0; index < size; index += 1) {
-      const item = parsed[index];
-      if (!item || typeof item !== "object") continue;
-      const record = item as Record<string, unknown>;
-      cells[index] = {
-        name: typeof record.name === "string" ? record.name : "",
-        detail: typeof record.detail === "string" ? record.detail : "",
-      };
+    const record = parsed as { version?: unknown; cells?: unknown };
+    if (record.version !== STORAGE_VERSION || !Array.isArray(record.cells)) return null;
+
+    const cells: CellEntry[] = [];
+    for (const item of record.cells) {
+      if (!item || typeof item !== "object") return null;
+      const cell = item as Record<string, unknown>;
+      if (typeof cell.id !== "string") return null;
+      cells.push({
+        id: cell.id,
+        name: typeof cell.name === "string" ? cell.name : "",
+        detail: typeof cell.detail === "string" ? cell.detail : "",
+      });
     }
 
-    return cells;
+    return isUsableBoard(cells, squares) ? cells : null;
   } catch {
-    return blankCells(size);
+    return null;
   }
 }
 
-function readBoard(slug: string, size: number): CellEntry[] {
-  const id = boardId(slug, size);
-  let raw = "";
-
-  try {
-    raw = window.localStorage.getItem(storageKey(slug)) ?? "";
-  } catch {
-    return memory.get(id) ?? emptyBoard(slug, size);
-  }
-
-  const cached = memory.get(id);
-  if (cached && memoryRaw.get(id) === raw) return cached;
-
-  const cells = parseCells(raw, size);
-  memory.set(id, cells);
-  memoryRaw.set(id, raw);
-  return cells;
-}
-
-function writeBoard(slug: string, cells: CellEntry[]) {
-  const id = boardId(slug, cells.length);
-  const raw = JSON.stringify(cells);
+function rememberBoard(
+  slug: string,
+  squares: NetworkingBingoSquare[],
+  cells: CellEntry[],
+  notify: boolean,
+) {
+  const id = cacheId(slug, squares);
+  const raw = JSON.stringify({ version: STORAGE_VERSION, cells });
 
   try {
     window.localStorage.setItem(storageKey(slug), raw);
@@ -109,7 +138,36 @@ function writeBoard(slug: string, cells: CellEntry[]) {
   }
 
   memory.set(id, cells);
-  listeners.forEach((listener) => listener());
+  if (notify) listeners.forEach((listener) => listener());
+  return cells;
+}
+
+function readBoard(slug: string, squares: NetworkingBingoSquare[]): CellEntry[] {
+  const bank = uniqueBank(squares);
+  const id = cacheId(slug, bank);
+  let raw = "";
+
+  try {
+    raw = window.localStorage.getItem(storageKey(slug)) ?? "";
+  } catch {
+    return memory.get(id) ?? rememberBoard(slug, bank, dealBoard(bank), false);
+  }
+
+  const cached = memory.get(id);
+  if (cached && memoryRaw.get(id) === raw && isUsableBoard(cached, bank)) return cached;
+
+  const parsed = parseStored(raw, bank);
+  if (parsed) {
+    memory.set(id, parsed);
+    memoryRaw.set(id, raw);
+    return parsed;
+  }
+
+  return rememberBoard(slug, bank, dealBoard(bank), false);
+}
+
+function writeBoard(slug: string, squares: NetworkingBingoSquare[], cells: CellEntry[]) {
+  rememberBoard(slug, uniqueBank(squares), cells, true);
 }
 
 function subscribe(onStoreChange: () => void) {
@@ -143,9 +201,12 @@ function isCellComplete(cell: CellEntry, square: NetworkingBingoSquare | undefin
   return true;
 }
 
-function countComplete(cells: CellEntry[], squares: NetworkingBingoSquare[]) {
+function countComplete(
+  cells: CellEntry[],
+  squaresById: Map<string, NetworkingBingoSquare>,
+) {
   return cells.reduce(
-    (total, cell, index) => total + (isCellComplete(cell, squares[index]) ? 1 : 0),
+    (total, cell) => total + (isCellComplete(cell, squaresById.get(cell.id)) ? 1 : 0),
     0,
   );
 }
@@ -364,19 +425,24 @@ function ConfettiCanvas({ play }: { play: boolean }) {
   return <canvas ref={canvasRef} className={styles.confetti} aria-hidden="true" />;
 }
 
-export function NetworkingBingo({ slug, bingo }: Props) {
-  const total = bingo.squares.length;
+export function NetworkingBingo({ slug, bingo, backHref }: Props) {
+  const bank = uniqueBank(bingo.squares);
+  const squaresById = new Map(bank.map((square) => [square.id, square]));
+  const total = cardSize(bank);
   const titleId = useId();
   const editorTitleId = useId();
   const winTitleId = useId();
   const winCopyId = useId();
   const cells = useSyncExternalStore(
     subscribe,
-    () => readBoard(slug, total),
-    () => emptyBoard(slug, total),
+    () => readBoard(slug, bank),
+    () => null,
   );
-  const completed = countComplete(cells, bingo.squares);
-  const boardComplete = total > 0 && completed === total;
+  const completed = cells ? countComplete(cells, squaresById) : 0;
+  const boardComplete = Boolean(cells && total > 0 && completed === total);
+  const unusedCount = cells
+    ? bank.filter((square) => !cells.some((cell) => cell.id === square.id)).length
+    : 0;
 
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [name, setName] = useState("");
@@ -391,9 +457,10 @@ export function NetworkingBingo({ slug, bingo }: Props) {
   const nameInputRef = useRef<HTMLInputElement>(null);
   const celebrationRef = useRef<HTMLDivElement>(null);
 
-  const square = editingIndex === null ? null : bingo.squares[editingIndex];
+  const activeCell = editingIndex === null ? null : cells?.[editingIndex] ?? null;
+  const square = activeCell ? squaresById.get(activeCell.id) ?? null : null;
   const duplicate =
-    editingIndex !== null && hasDuplicateName(cells, editingIndex, name);
+    editingIndex !== null && cells ? hasDuplicateName(cells, editingIndex, name) : false;
 
   useEffect(() => {
     if (editingIndex === null && !celebrationOpen) return;
@@ -464,8 +531,10 @@ export function NetworkingBingo({ slug, bingo }: Props) {
   }
 
   function openCell(index: number) {
-    const cell = cells[index] ?? { name: "", detail: "" };
-    const cellSquare = bingo.squares[index];
+    if (!cells) return;
+    const cell = cells[index];
+    if (!cell) return;
+    const cellSquare = squaresById.get(cell.id);
     setConfirmClear(false);
     setEditingIndex(index);
     setName(cell.name);
@@ -482,6 +551,8 @@ export function NetworkingBingo({ slug, bingo }: Props) {
     event.preventDefault();
     if (editingIndex === null) return;
 
+    if (!cells) return;
+
     const cleanName = cleanField(name);
     const cleanDetail = cleanField(detail);
     if (!cleanName) {
@@ -491,19 +562,19 @@ export function NetworkingBingo({ slug, bingo }: Props) {
     }
 
     const next = cells.map((cell, cellIndex) =>
-      cellIndex === editingIndex ? { name: cleanName, detail: cleanDetail } : cell,
+      cellIndex === editingIndex ? { ...cell, name: cleanName, detail: cleanDetail } : cell,
     );
-    const previous = countComplete(cells, bingo.squares);
-    const nextCount = countComplete(next, bingo.squares);
+    const previous = countComplete(cells, squaresById);
+    const nextCount = countComplete(next, squaresById);
     const justWon = previous < total && nextCount === total;
 
     if (justWon) {
       playCelebrationSound();
     }
 
-    writeBoard(slug, next);
+    writeBoard(slug, bank, next);
 
-    const missingDetail = Boolean(bingo.squares[editingIndex]?.detailLabel) && !cleanDetail;
+    const missingDetail = Boolean(square?.detailLabel) && !cleanDetail;
     if (missingDetail) {
       setName(cleanName);
       setDetail(cleanDetail);
@@ -525,20 +596,46 @@ export function NetworkingBingo({ slug, bingo }: Props) {
   }
 
   function handleClearCell() {
-    if (editingIndex === null) return;
+    if (editingIndex === null || !cells) return;
     const index = editingIndex;
     const next = cells.map((cell, cellIndex) =>
-      cellIndex === index ? { name: "", detail: "" } : cell,
+      cellIndex === index ? { ...cell, name: "", detail: "" } : cell,
     );
-    writeBoard(slug, next);
+    writeBoard(slug, bank, next);
     setCelebrationOpen(false);
     setName("");
     setDetail("");
     closeEditor(index);
   }
 
+  function handleSwap() {
+    if (editingIndex === null || !cells) return;
+    const used = new Set(cells.map((cell) => cell.id));
+    const unused = bank.filter((item) => !used.has(item.id));
+    if (unused.length === 0) return;
+
+    const replacement = unused[Math.floor(Math.random() * unused.length)];
+    if (!replacement) return;
+
+    const next = cells.map((cell, cellIndex) =>
+      cellIndex === editingIndex ? { id: replacement.id, name: "", detail: "" } : cell,
+    );
+    writeBoard(slug, bank, next);
+    setName("");
+    setDetail("");
+    setNameError("");
+    setDetailNotice("");
+    setCelebrationOpen(false);
+    window.requestAnimationFrame(() => nameInputRef.current?.focus());
+  }
+
   function handleConfirmClear() {
-    writeBoard(slug, blankCells(total));
+    if (!cells) return;
+    writeBoard(
+      slug,
+      bank,
+      cells.map((cell) => ({ id: cell.id, name: "", detail: "" })),
+    );
     setConfirmClear(false);
     setCelebrationOpen(false);
     setEditingIndex(null);
@@ -552,13 +649,14 @@ export function NetworkingBingo({ slug, bingo }: Props) {
     setCelebrationKey((key) => key + 1);
   }
 
-  return (
+  const board = (
     <section
       id="bingo-de-networking"
       className={styles.section}
-      data-bingo="true"
+      data-bingo={cells ? "true" : "loading"}
       data-complete={boardComplete ? "true" : "false"}
       aria-labelledby={titleId}
+      aria-busy={cells ? undefined : true}
     >
       <div className={styles.intro}>
         <h2 id={titleId} className={styles.heading}>
@@ -602,39 +700,45 @@ export function NetworkingBingo({ slug, bingo }: Props) {
       ) : null}
 
       <div className={styles.grid}>
-        {bingo.squares.map((item, index) => {
-          const cell = cells[index] ?? { name: "", detail: "" };
-          const complete = isCellComplete(cell, item);
-          const partial = !complete && Boolean(cleanField(cell.name));
-          const className = [
-            styles.cell,
-            complete ? styles.cellFilled : "",
-            partial ? styles.cellPartial : "",
-          ]
-            .filter(Boolean)
-            .join(" ");
+        {cells
+          ? cells.map((cell, index) => {
+              const item = squaresById.get(cell.id);
+              if (!item) return null;
+              const complete = isCellComplete(cell, item);
+              const partial = !complete && Boolean(cleanField(cell.name));
+              const className = [
+                styles.cell,
+                complete ? styles.cellFilled : "",
+                partial ? styles.cellPartial : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
 
-          return (
-            <button
-              key={item.prompt}
-              type="button"
-              className={className}
-              data-bingo-cell={index}
-              data-complete={complete ? "true" : "false"}
-              aria-label={cellLabel(item, cell, complete)}
-              onClick={() => openCell(index)}
-            >
-              <span className={styles.prompt}>{item.prompt}</span>
-              {cleanField(cell.name) ? (
-                <span className={styles.filledName}>{cleanField(cell.name)}</span>
-              ) : null}
-              {complete && cleanField(cell.detail) ? (
-                <span className={styles.filledDetail}>{cleanField(cell.detail)}</span>
-              ) : null}
-              {partial ? <span className={styles.missingDetail}>Falta el detalle</span> : null}
-            </button>
-          );
-        })}
+              return (
+                <button
+                  key={cell.id}
+                  type="button"
+                  className={className}
+                  data-bingo-cell={index}
+                  data-square-id={cell.id}
+                  data-complete={complete ? "true" : "false"}
+                  aria-label={cellLabel(item, cell, complete)}
+                  onClick={() => openCell(index)}
+                >
+                  <span className={styles.prompt}>{item.prompt}</span>
+                  {cleanField(cell.name) ? (
+                    <span className={styles.filledName}>{cleanField(cell.name)}</span>
+                  ) : null}
+                  {complete && cleanField(cell.detail) ? (
+                    <span className={styles.filledDetail}>{cleanField(cell.detail)}</span>
+                  ) : null}
+                  {partial ? <span className={styles.missingDetail}>Falta el detalle</span> : null}
+                </button>
+              );
+            })
+          : Array.from({ length: total }, (_, index) => (
+              <div key={index} className={`${styles.cell} ${styles.placeholder}`} aria-hidden="true" />
+            ))}
       </div>
 
       {editingIndex !== null && square ? (
@@ -662,7 +766,7 @@ export function NetworkingBingo({ slug, bingo }: Props) {
                 Cerrar
               </button>
             </div>
-            <h3 id={editorTitleId} className={styles.editorTitle}>
+            <h3 id={editorTitleId} className={styles.editorTitle} aria-live="polite">
               {square.prompt}
             </h3>
             <form className={styles.form} onSubmit={handleSave}>
@@ -712,6 +816,14 @@ export function NetworkingBingo({ slug, bingo }: Props) {
                 <button type="submit" className={styles.saveButton}>
                   Guardar
                 </button>
+                <button
+                  type="button"
+                  className={styles.quietButton}
+                  onClick={handleSwap}
+                  disabled={unusedCount === 0}
+                >
+                  Cambiar casilla
+                </button>
                 <button type="button" className={styles.quietButton} onClick={handleClearCell}>
                   Borrar casilla
                 </button>
@@ -754,5 +866,16 @@ export function NetworkingBingo({ slug, bingo }: Props) {
         </div>
       ) : null}
     </section>
+  );
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.shell}>
+        <Link href={backHref} className={styles.back}>
+          ← Volver al evento
+        </Link>
+        {board}
+      </div>
+    </div>
   );
 }

@@ -74,39 +74,59 @@
   "shareNote": true,
   "networkingBingo": {
     "title": "Bingo de Networking",
+    "teaser": "Jugá desde el celular durante el café y networking",
     "rule": "Buscá a una persona que cumpla cada casilla y anotá su nombre. Cada nombre se usa una sola vez. Gana quien complete la cartilla primero.",
     "squares": [
-      { "prompt": "Nació fuera de Costa Rica" },
-      { "prompt": "Habla más de 3 idiomas" },
-      { "prompt": "Cumple años en diciembre" },
-      { "prompt": "Es zurdo/a" },
-      { "prompt": "Tiene una mascota que no es perro ni gato" },
+      { "id": "1", "prompt": "Nació fuera de Costa Rica" },
+      { "id": "2", "prompt": "Habla más de 3 idiomas" },
+      { "id": "3", "prompt": "Cumple años en diciembre" },
+      { "id": "4", "prompt": "Es zurdo/a" },
+      { "id": "5", "prompt": "Tiene una mascota que no es perro ni gato" },
       {
+        "id": "6",
         "prompt": "Tiene un emprendimiento o negocio propio (¿cuál?)",
         "detailLabel": "¿Cuál?"
       },
-      { "prompt": "Ha corrido una media maratón (21k o más)" },
-      { "prompt": "Tiene un gemelo o mellizo" },
+      { "id": "7", "prompt": "Ha corrido una media maratón (21k o más)" },
+      { "id": "8", "prompt": "Tiene un gemelo o mellizo" },
       {
+        "id": "9",
         "prompt": "Toca un instrumento que no sea guitarra ni piano (¿cuál?)",
         "detailLabel": "¿Cuál?"
       },
-      { "prompt": "Ha ganado una hackathon o competencia de tecnología" },
-      { "prompt": "Sabe resolver un cubo Rubik completo" },
+      { "id": "10", "prompt": "Ha ganado una hackathon o competencia de tecnología" },
+      { "id": "11", "prompt": "Sabe resolver un cubo Rubik completo" },
       {
+        "id": "12",
         "prompt": "Practica un arte marcial o deporte poco común (¿cuál?)",
         "detailLabel": "¿Cuál?"
       },
-      { "prompt": "Ha saltado en paracaídas, bungee o parapente" },
-      { "prompt": "Es vegetariano/a o vegano/a" },
+      { "id": "13", "prompt": "Ha saltado en paracaídas, bungee o parapente" },
+      { "id": "14", "prompt": "Es vegetariano/a o vegano/a" },
       {
+        "id": "15",
         "prompt": "Tiene una colección rara (¿de qué?)",
         "detailLabel": "¿De qué?"
       },
       {
+        "id": "16",
         "prompt": "Ha conocido en persona a alguien famoso (¿a quién?)",
         "detailLabel": "¿A quién?"
-      }
+      },
+      {
+        "id": "17",
+        "prompt": "Ha vivido más de 6 meses fuera de Costa Rica (¿dónde?)",
+        "detailLabel": "¿Dónde?"
+      },
+      { "id": "18", "prompt": "Tiene más de 4 hermanos" },
+      {
+        "id": "19",
+        "prompt": "Sabe hablar o escribir algún idioma con otro alfabeto (japonés, ruso, árabe, coreano...)"
+      },
+      { "id": "20", "prompt": "Tiene licencia de buceo" },
+      { "id": "21", "prompt": "Ha publicado un libro, artículo científico o podcast" },
+      { "id": "22", "prompt": "Ha aparecido en televisión, radio o prensa nacional" },
+      { "id": "23", "prompt": "Ha subido al Chirripó o a un volcán fuera del país" }
     ]
   }
 }

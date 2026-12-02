@@ -18,6 +18,8 @@ export type FaqItem = {
 };
 
 export type NetworkingBingoSquare = {
+  /** Id estable dentro del banco. La cartilla guarda estos ids. */
+  id: string;
   prompt: string;
   /** Si está, la casilla pide este dato además del nombre. Ej. "¿Cuál?" */
   detailLabel?: string;
@@ -26,6 +28,8 @@ export type NetworkingBingoSquare = {
 export type NetworkingBingo = {
   title: string;
   rule: string;
+  /** Línea corta para la tarjeta en la página del evento. */
+  teaser?: string;
   squares: NetworkingBingoSquare[];
 };
 
