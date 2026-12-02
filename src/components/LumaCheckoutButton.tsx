@@ -1,7 +1,5 @@
-"use client";
-
 import Script from "next/script";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "./LumaCheckoutButton.module.css";
 
 type Props = {
@@ -10,8 +8,6 @@ type Props = {
 };
 
 export function LumaCheckoutButton({ eventId, eventUrl }: Props) {
-  const { t } = useLocale();
-
   return (
     <>
       <a

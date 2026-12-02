@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import { EventDetailView } from "@/components/EventDetailView";
 import { getAllAmbassadors } from "@/lib/ambassadors/load";
 import { getAllEvents, getEventBySlug } from "@/lib/events/load";
-import type { CommunityEventRecord } from "@/lib/i18n/localizeEvent";
-
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://eventos-costa-rica.vercel.app";
 
@@ -68,7 +66,7 @@ export async function generateMetadata({
 
 export default async function EventDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const event = (await getEventBySlug(slug)) as CommunityEventRecord | null;
+  const event = await getEventBySlug(slug);
   if (!event) {
     notFound();
   }

@@ -1,9 +1,6 @@
-"use client";
-
 import Image from "next/image";
-import { localizeAmbassador } from "@/lib/ambassadors/localize";
 import type { Ambassador } from "@/lib/ambassadors/types";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "./AmbassadorsView.module.css";
 
 type Props = {
@@ -21,11 +18,6 @@ function initials(name: string) {
 }
 
 export function AmbassadorsView({ ambassadors }: Props) {
-  const { locale, t } = useLocale();
-  const items = ambassadors.map((person) =>
-    localizeAmbassador(person, locale),
-  );
-
   return (
     <section
       id="embajadores"
@@ -42,7 +34,7 @@ export function AmbassadorsView({ ambassadors }: Props) {
         </header>
 
         <div className={styles.grid}>
-          {items.map((person) => (
+          {ambassadors.map((person) => (
             <article key={person.slug} className={styles.card}>
               {person.photo ? (
                 <Image
