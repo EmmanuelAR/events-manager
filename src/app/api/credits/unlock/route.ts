@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { unlockCredits, checkRateLimitAsync, recordAttempt } from "@/lib/events/credits";
 import { getEventBySlug } from "@/lib/events/load";
+import { canonicalEventSlug } from "@/lib/events/slug-aliases";
 
 const CACHE_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const slug = rawSlug.trim();
+  const slug = canonicalEventSlug(rawSlug.trim());
   const code = rawCode;
 
   if (!slug || !code.trim()) {

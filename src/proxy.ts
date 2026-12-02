@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { rewriteLegacyEventPath } from "@/lib/events/slug-aliases";
 
 function toSpanishPath(pathname: string): string {
   let next = pathname;
@@ -8,7 +9,8 @@ function toSpanishPath(pathname: string): string {
     next = next.replace(/^\/en/i, "") || "/";
   }
 
-  return next.startsWith("/") ? next : `/${next}`;
+  if (!next.startsWith("/")) next = `/${next}`;
+  return rewriteLegacyEventPath(next);
 }
 
 export function proxy(request: NextRequest) {
