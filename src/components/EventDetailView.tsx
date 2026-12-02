@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Button } from "@/components/Button";
 import { CreditsClaim } from "@/components/CreditsClaim";
+import { EventQr } from "@/components/EventQr";
 import { LumaCheckoutButton } from "@/components/LumaCheckoutButton";
 import { formatEventDate, formatEventTimeRange, buildIcs } from "@/lib/events/format";
 import { localizeEvent, type CommunityEventRecord } from "@/lib/i18n/localizeEvent";
@@ -11,11 +13,63 @@ import styles from "@/app/eventos/[slug]/page.module.css";
 
 type Props = {
   event: CommunityEventRecord;
+  eventUrl: string;
 };
 
-export function EventDetailView({ event }: Props) {
+const PRESENTATION_EVENT = "events-presentation-change";
+
+function presentationFromLocation() {
+  return new URLSearchParams(window.location.search).get("presentacion") === "1";
+}
+
+function subscribeToPresentation(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  window.addEventListener(PRESENTATION_EVENT, callback);
+  return () => {
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener(PRESENTATION_EVENT, callback);
+  };
+}
+
+function setPresentationQuery(active: boolean) {
+  const url = new URL(window.location.href);
+  if (active) {
+    url.searchParams.set("presentacion", "1");
+  } else {
+    url.searchParams.delete("presentacion");
+  }
+  window.history.replaceState(null, "", url);
+  window.dispatchEvent(new Event(PRESENTATION_EVENT));
+}
+
+export function EventDetailView({ event, eventUrl }: Props) {
   const { locale, t } = useLocale();
   const localized = localizeEvent(event, locale);
+  const presenting = useSyncExternalStore(
+    subscribeToPresentation,
+    presentationFromLocation,
+    () => false,
+  );
+
+  useEffect(() => {
+    if (!presenting) return;
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setPresentationQuery(false);
+    }
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [presenting]);
+
+  function togglePresentation() {
+    const next = !presenting;
+    setPresentationQuery(next);
+    if (next) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
 
   function handleDownloadIcs() {
     const ics = buildIcs(localized);
@@ -31,7 +85,10 @@ export function EventDetailView({ event }: Props) {
   }
 
   return (
-    <article className={styles.page}>
+    <article
+      className={styles.page}
+      data-presentation={presenting ? "true" : undefined}
+    >
       <div className={`${styles.shell} ${styles.top}`}>
         <div className={styles.coverCol}>
           <div className={styles.coverWrap}>
@@ -48,7 +105,10 @@ export function EventDetailView({ event }: Props) {
 
         <div className={styles.infoCol}>
           <p className={styles.eyebrow}>
-            {localized.status === "upcoming" ? t.upcomingEvent : t.pastEvent}
+            <span>
+              {localized.status === "upcoming" ? t.upcomingEvent : t.pastEvent}
+            </span>
+            <span className={styles.communityLine}>{t.ambassadorsEyebrow}</span>
           </p>
           <h1 className={styles.title}>{localized.title}</h1>
           {localized.subtitle ? (
@@ -77,6 +137,24 @@ export function EventDetailView({ event }: Props) {
               </span>
             </li>
           </ul>
+
+          <button
+            type="button"
+            className={styles.stageToggle}
+            onClick={togglePresentation}
+            aria-pressed={presenting}
+          >
+            {presenting ? t.exitPresentation : t.presentationMode}
+          </button>
+        </div>
+
+        <div className={styles.qrCol}>
+          <EventQr
+            url={eventUrl}
+            caption={t.scanToEnter}
+            alt={t.eventQrAlt}
+            prominent={presenting}
+          />
         </div>
       </div>
 
@@ -142,7 +220,10 @@ export function EventDetailView({ event }: Props) {
           </section>
         ) : null}
 
-        <section className={`${styles.block} ${styles.spanFull}`} id="agenda">
+        <section
+          className={`${styles.block} ${styles.spanFull} ${styles.stageKeep}`}
+          id="agenda"
+        >
           <h2 className={styles.heading}>{t.agenda}</h2>
           <div className={styles.moduleBody}>
             <ol className={styles.agenda}>
@@ -166,10 +247,12 @@ export function EventDetailView({ event }: Props) {
           </div>
         </section>
 
-        <CreditsClaim
-          slug={localized.slug}
-          enabled={localized.creditsEnabled}
-        />
+        <div className={styles.spanFull}>
+          <CreditsClaim
+            slug={localized.slug}
+            enabled={localized.creditsEnabled}
+          />
+        </div>
 
         <section className={styles.block} id="lugar">
           <h2 className={styles.heading}>{t.howToGetThere}</h2>
@@ -293,6 +376,10 @@ export function EventDetailView({ event }: Props) {
           </section>
         ) : null}
       </div>
+
+      <p className={`${styles.shell} ${styles.stageDisclaimer}`}>
+        {t.footerDisclaimer}
+      </p>
     </article>
   );
 }

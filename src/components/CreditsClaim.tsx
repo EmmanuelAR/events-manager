@@ -17,6 +17,21 @@ type Props = {
 type Links = { existing: string; new: string };
 
 const UNIFY_URL = "https://cursor.com/unify";
+const WIDE_QUERY = "(min-width: 720px)";
+
+function useMinWidth(query: string) {
+  const [matches, setMatches] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+
+  return matches;
+}
 
 export function CreditsClaim({ slug, enabled }: Props) {
   const { t } = useLocale();
@@ -33,6 +48,8 @@ export function CreditsClaim({ slug, enabled }: Props) {
 
   const copyTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const liveRegionRef = useRef<HTMLDivElement>(null);
+  const isWide = useMinWidth(WIDE_QUERY);
+  const qrVisible = showQr || isWide;
 
   const activeLink = links
     ? audience === "new"
@@ -41,7 +58,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
     : "";
 
   useEffect(() => {
-    if (!activeLink || !showQr) {
+    if (!activeLink || !qrVisible) {
       return;
     }
 
@@ -61,7 +78,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
       cancelled = true;
       setQrDataUrl("");
     };
-  }, [activeLink, showQr]);
+  }, [activeLink, qrVisible]);
 
   useEffect(() => {
     if (retryAfter === null || retryAfter <= 0) return;
@@ -341,7 +358,7 @@ export function CreditsClaim({ slug, enabled }: Props) {
               {showQr ? t.hideQr : t.showQr}
             </button>
 
-            {showQr && (
+            {qrVisible && (
               <div className={styles.qrContainer}>
                 {qrDataUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */

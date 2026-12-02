@@ -72,5 +72,10 @@ export default async function EventDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  return <EventDetailView event={event} />;
+  return (
+    <EventDetailView
+      event={event}
+      eventUrl={`${SITE_URL}/eventos/${slug}`}
+    />
+  );
 }
