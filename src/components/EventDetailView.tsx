@@ -83,6 +83,9 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
     () => false,
   );
   const accountUrl = grokAccountUrl(event.materials);
+  const sessionMaterials = event.materials.filter((item) =>
+    Boolean(item.description?.trim()),
+  );
   const hasBring = Boolean(event.whatToBring && event.whatToBring.length > 0);
   const showLinks = Boolean(
     event.whatsappUrl ||
@@ -198,6 +201,38 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
               </span>
             </li>
           </ul>
+
+          {sessionMaterials.length > 0 ? (
+            <section
+              className={`${styles.block} ${styles.sessionMaterials} ${styles.stageHide}`}
+              id="material"
+              aria-labelledby="material-heading"
+            >
+              <h2 className={styles.heading} id="material-heading">
+                {t.materials}
+              </h2>
+              <ul className={styles.materials}>
+                {sessionMaterials.map((item) => (
+                  <li key={item.url}>
+                    <a
+                      className={styles.materialLink}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className={styles.materialCopy}>
+                        <span className={styles.materialLabel}>{item.label}</span>
+                        <span className={styles.materialDesc}>{item.description}</span>
+                      </span>
+                      <span className={styles.materialGo} aria-hidden="true">
+                        →
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <div className={styles.heroActions}>
             {event.lumaUrl ? (
