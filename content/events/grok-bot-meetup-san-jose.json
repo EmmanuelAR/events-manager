@@ -57,6 +57,18 @@
       "label": "Crear cuenta en Grok Bot",
       "url": "https://grok.com",
       "kind": "link"
+    },
+    {
+      "label": "Ver los slides",
+      "url": "https://docs.google.com/presentation/d/1mzxj1JN1Kw02_1o4wkvH3Opy4ORLphvGgoI1AfPbOmw/present",
+      "kind": "link",
+      "description": "Para seguir la presentación en tu compu."
+    },
+    {
+      "label": "Abrir el bot del ejercicio del CV",
+      "url": "https://x.ai/bot/Xb_rIBllFUzT99ikZdSue",
+      "kind": "link",
+      "description": "Descargalo o usalo en el ejercicio del CV."
     }
   ],
   "faq": [

@@ -123,7 +123,7 @@ export const t = {
   communityTitle: "Sumate a la comunidad",
   communityLead:
     "Grupo general de la comunidad Grok Bot & Cursor Costa Rica en WhatsApp.",
-  materials: "Materiales",
+  materials: "Material del evento",
   file: "Archivo",
   link: "Enlace",
   noMaterials: "Todavía no hay materiales publicados.",

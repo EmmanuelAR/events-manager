@@ -10,6 +10,8 @@ export type MaterialItem = {
   label: string;
   url: string;
   kind: "file" | "link";
+  /** Una línea en Material del evento. Sin esto, el ítem no se lista ahí. */
+  description?: string;
 };
 
 export type FaqItem = {
