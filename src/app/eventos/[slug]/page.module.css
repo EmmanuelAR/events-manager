@@ -320,8 +320,34 @@
   border-radius: 2px;
 }
 
-.materials li:last-child .materialLink {
+.materials li:last-child .materialLink,
+.materials li:last-child .wifiRow {
   border-bottom: 0;
+}
+
+.wifiRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.wifiKey {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.15rem;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  background: #000000;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }
 
 .materialCopy {

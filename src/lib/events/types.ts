@@ -65,6 +65,8 @@ export type CommunityEvent = {
   doorsOpen?: string;
   /** Correo público de consultas. */
   contactEmail?: string;
+  /** Clave de Wi-Fi del lugar. Es pública (la red del venue). */
+  wifiPassword?: string;
   summary: string;
   /** Quién puede asistir */
   whoCanAttend?: string;

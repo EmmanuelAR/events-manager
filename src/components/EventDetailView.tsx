@@ -86,6 +86,7 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
   const sessionMaterials = event.materials.filter((item) =>
     Boolean(item.description?.trim()),
   );
+  const wifiPassword = event.wifiPassword?.trim();
   const hasBring = Boolean(event.whatToBring && event.whatToBring.length > 0);
   const showLinks = Boolean(
     event.whatsappUrl ||
@@ -202,7 +203,7 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
             </li>
           </ul>
 
-          {sessionMaterials.length > 0 ? (
+          {sessionMaterials.length > 0 || wifiPassword ? (
             <section
               className={`${styles.block} ${styles.sessionMaterials} ${styles.stageHide}`}
               id="material"
@@ -230,6 +231,18 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
                     </a>
                   </li>
                 ))}
+                {wifiPassword ? (
+                  <li>
+                    <div className={styles.wifiRow}>
+                      <span className={styles.materialCopy}>
+                        <span className={styles.materialLabel}>{t.wifiPlace}</span>
+                        <code className={styles.wifiKey}>
+                          {t.wifiKeyPrefix} {wifiPassword}
+                        </code>
+                      </span>
+                    </div>
+                  </li>
+                ) : null}
               </ul>
             </section>
           ) : null}
