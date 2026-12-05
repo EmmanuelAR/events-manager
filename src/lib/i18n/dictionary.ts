@@ -124,6 +124,8 @@ export const t = {
   communityLead:
     "Grupo general de la comunidad Grok Bot & Cursor Costa Rica en WhatsApp.",
   materials: "Material del evento",
+  wifiPlace: "Wi-Fi del lugar",
+  wifiKeyPrefix: "Clave:",
   file: "Archivo",
   link: "Enlace",
   noMaterials: "Todavía no hay materiales publicados.",
