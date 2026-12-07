@@ -2,7 +2,7 @@
   "slug": "grok-bot-meetup-san-jose",
   "title": "Grok Bot Meetup San José",
   "subtitle": "Taller presencial y gratis para usar Grok Bot desde cero y armar tu CV y portafolio",
-  "status": "upcoming",
+  "status": "past",
   "startsAt": "2026-12-05T13:00:00-06:00",
   "endsAt": "2026-12-05T17:00:00-06:00",
   "timezone": "America/Costa_Rica",
@@ -20,17 +20,15 @@
   "lumaEventId": "emnhgsf3",
   "whatsappUrl": "https://chat.whatsapp.com/HPy6hmmU0cU8hhdc7emMGH",
   "communityWhatsappUrl": "https://chat.whatsapp.com/EjedY8Yysb8Bhuevn1zsKV",
-  "summary": "Taller presencial y gratis para usar Grok Bot desde cero y armar tu CV y portafolio. Cupo limitado en Luma.",
+  "summary": "Taller presencial y gratis para usar Grok Bot desde cero y armar tu CV y portafolio.",
   "whatToBring": [
     "Laptop (o celular)",
     "Cuenta gratis en grok.com",
     "Descargá Grok Bot: https://x.ai/bot",
-    "Tarjeta para canjear los créditos",
     "Cuenta personal (no Team ni SSO de universidad)",
     "Tu CV o estudios previos (opcional)"
   ],
   "acknowledgment": "Gracias a American Spaces y al Centro Cultural Costarricense Norteamericano (CCCN).",
-  "wifiPassword": "C3ntro-2175+",
   "agenda": [
     {
       "time": "12:00 m. d.",
@@ -78,15 +76,15 @@
       "answer": "No. Tampoco ocupás experiencia con IA."
     },
     {
-      "question": "¿El cupo es automático?",
-      "answer": "No. Lo aprueban en Luma. Si no podés, cancelá."
+      "question": "¿El cupo era automático?",
+      "answer": "No. La aprobación se hizo en Luma."
     },
     {
       "question": "¿Es un evento de alguna empresa?",
       "answer": "No. Build Ambassadors, part of the SpaceXSI Community. Independiente y sin fines de lucro."
     }
   ],
-  "creditsEnabled": true,
+  "creditsEnabled": false,
   "shareNote": true,
   "networkingBingo": {
     "title": "Bingo de Networking",

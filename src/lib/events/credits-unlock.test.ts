@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { unlockCredits, type UnlockCreditsInput } from "./credits.ts";
+import { getEventBySlug } from "./load.ts";
 import { verifyAttendee } from "./luma-going.ts";
 
 const EXISTING = "https://credits.example/existing";
@@ -346,6 +347,67 @@ test("ningún endpoint devuelve links con un solo factor", () => {
       assertNoLinks(emailOnly);
       assertNoLinks(codeOnly);
       assertNoLinks(wrongEmail);
+    },
+  );
+});
+
+test("el meetup de San José finalizado no entrega links de créditos", async () => {
+  const event = await getEventBySlug("grok-bot-meetup-san-jose");
+  assert.ok(event);
+  assert.equal(event.status, "past");
+  assert.equal(event.creditsEnabled, false);
+  assert.equal(event.wifiPassword, undefined);
+
+  const raw = readFileSync(
+    fileURLToPath(
+      new URL("../../../content/events/grok-bot-meetup-san-jose.json", import.meta.url),
+    ),
+    "utf8",
+  );
+  assert.equal(raw.includes("wifiPassword"), false);
+  assert.equal(raw.includes("canjear"), false);
+  assert.equal(raw.includes("Reclamar"), false);
+  assert.equal(raw.includes("Cupo limitado"), false);
+  assert.equal(/registrate/i.test(raw), false);
+
+  const keys = envKeys("grok-bot-meetup-san-jose");
+  const legacy = envKeys("grok-bot-101");
+  withEnv(
+    {
+      [keys.code]: "codigo-secreto",
+      [keys.existing]: EXISTING,
+      [keys.next]: NEXT,
+      [legacy.code]: "codigo-viejo",
+      [legacy.existing]: EXISTING,
+      [legacy.next]: NEXT,
+    },
+    () => {
+      for (const slug of ["grok-bot-meetup-san-jose", "grok-bot-101"]) {
+        const unlocked = unlockCredits(
+          configuredInput({
+            slug,
+            code: "codigo-secreto",
+            creditsEnabled: event.creditsEnabled,
+          }),
+        );
+        assert.equal(unlocked.ok, false);
+        if (!unlocked.ok) {
+          assert.equal(unlocked.status, 404);
+          assert.equal(unlocked.reason, "no_credits");
+        }
+        assertNoLinks(unlocked);
+
+        const verified = verifyAttendee({
+          email: "ana@example.com",
+          slug,
+          eventExists: true,
+          creditsEnabled: event.creditsEnabled,
+          sources: { emailsEnv: "ana@example.com" },
+        });
+        assert.equal(verified.ok, false);
+        if (!verified.ok) assert.equal(verified.status, 404);
+        assertNoLinks(verified);
+      }
     },
   );
 });

@@ -71,7 +71,7 @@ export function buildIcs(event: CommunityEvent): string {
     `SUMMARY:${event.title}`,
     `DESCRIPTION:${description}`,
     `LOCATION:${location}`,
-    event.lumaUrl ? `URL:${event.lumaUrl}` : "",
+    event.status === "upcoming" && event.lumaUrl ? `URL:${event.lumaUrl}` : "",
     "END:VEVENT",
     "END:VCALENDAR",
   ]

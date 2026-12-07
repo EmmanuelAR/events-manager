@@ -71,6 +71,18 @@
   font-size: 0.92rem;
 }
 
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.7rem;
+  border: 1px solid #ffffff;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: #000000;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
 .communityLine {
   color: rgba(255, 255, 255, 0.68);
   font-weight: 400;
