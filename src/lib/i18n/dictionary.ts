@@ -9,7 +9,7 @@ export const t = {
   heroLead: "Agenda, materiales y créditos de cada meetup.",
   heroCredit: "Organizado por Build Ambassadors in the SpaceXSI Community.",
   upcomingEvent: "Próximo evento",
-  pastEvent: "Evento pasado",
+  pastEvent: "Evento finalizado",
   date: "Fecha",
   place: "Lugar",
   registration: "Inscripción",

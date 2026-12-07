@@ -153,7 +153,11 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
 
         <div className={styles.infoCol}>
           <p className={styles.eyebrow}>
-            <span>
+            <span
+              className={
+                event.status === "past" ? styles.statusBadge : undefined
+              }
+            >
               {event.status === "upcoming" ? t.upcomingEvent : t.pastEvent}
             </span>
             <span className={styles.communityLine}>{t.ambassadorsEyebrow}</span>
@@ -248,7 +252,7 @@ export function EventDetailView({ event, eventUrl, ambassadors }: Props) {
           ) : null}
 
           <div className={styles.heroActions}>
-            {event.lumaUrl ? (
+            {event.status === "upcoming" && event.lumaUrl ? (
               <div className={styles.stageHide}>
                 {event.lumaEventId ? (
                   <LumaCheckoutButton

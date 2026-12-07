@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CommunityEvent } from "@/lib/events/types";
+import { t } from "@/lib/i18n/dictionary";
 import styles from "./EventRow.module.css";
 
 type Props = {
@@ -24,6 +25,9 @@ export function EventRow({ event }: Props) {
           {formatHour(event.startsAt)}
         </time>
         <div className={styles.copy}>
+          {event.status === "past" ? (
+            <p className={styles.badge}>{t.pastEvent}</p>
+          ) : null}
           <h2 className={styles.title}>{event.title}</h2>
           {event.subtitle ? (
             <p className={styles.subtitle}>{event.subtitle}</p>

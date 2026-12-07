@@ -62,7 +62,7 @@ CREDITS_<SLUG_EN_MAYUSCULAS>_LINK_NEW=...
 
 Ejemplo: slug `grok-bot-meetup-san-jose` → `CREDITS_GROK_BOT_MEETUP_SAN_JOSE_CODE`.
 
-El meetup de San José antes usaba el slug `grok-bot-101`. Si las variables nuevas no están definidas, el servidor lee `CREDITS_GROK_BOT_101_CODE`, `CREDITS_GROK_BOT_101_LINK_EXISTING` y `CREDITS_GROK_BOT_101_LINK_NEW`. Esas son las que están en Vercel. No hace falta renombrarlas ni copiar los valores al repositorio. La lista Going también acepta ese slug viejo en el JSON por evento. Las rutas `/eventos/grok-bot-101` y `/eventos/grok-bot-101/bingo` (también con prefijo `/en`) redirigen con 308 a `/eventos/grok-bot-meetup-san-jose` y `/bingo`.
+El meetup de San José antes usaba el slug `grok-bot-101`. Si las variables nuevas no están definidas, el servidor lee `CREDITS_GROK_BOT_101_CODE`, `CREDITS_GROK_BOT_101_LINK_EXISTING` y `CREDITS_GROK_BOT_101_LINK_NEW`. Esas son las que están en Vercel. No hace falta renombrarlas ni copiar los valores al repositorio. La lista Going también acepta ese slug viejo en el JSON por evento. Ese meetup ya finalizó (`creditsEnabled: false`): `POST /api/verify-attendee` y `POST /api/credits/unlock` responden que no hay créditos activos y no devuelven links, aunque esas variables sigan definidas. No las borres del hosting. Las rutas `/eventos/grok-bot-101` y `/eventos/grok-bot-101/bingo` (también con prefijo `/en`) redirigen con 308 a `/eventos/grok-bot-meetup-san-jose` y `/bingo`.
 
 5. Covers recomendados: `/public/assets/imagenes/luma-covers/`.
 
